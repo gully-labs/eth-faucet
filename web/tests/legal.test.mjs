@@ -18,8 +18,11 @@ test('the app footer lists Terms and Privacy on gullychain.xyz, new tab', () => 
   assert.match(faucet, new RegExp(`const PRIVACY = '${PRIVACY}';`));
   assert.match(faucet, /\{ name: 'Terms', href: TERMS, icon: 'file' \}/);
   assert.match(faucet, /\{ name: 'Privacy', href: PRIVACY, icon: 'shield' \}/);
-  const foot = faucet.slice(faucet.indexOf('<footer>'), faucet.indexOf('</footer>'));
-  assert.match(foot, /<ul class="fnav" aria-label="Legal" data-testid="legal">\{#each LEGAL as l\}<li><a href=\{l\.href\} target="_blank" rel="noopener noreferrer">/);
+  // the footer is the shared Gully Chain footer (gc-nav): Terms and Privacy on gullychain.xyz
+  assert.match(faucet, /\{@html GC_FOOTER\}/);
+  const data = readFileSync(join(WEB, 'src/vendor/gc-nav/gc-nav-data.js'), 'utf8');
+  assert.match(data, /label: 'Terms', href: 'https:\/\/gullychain\.xyz\/terms\/'/);
+  assert.match(data, /label: 'Privacy', href: 'https:\/\/gullychain\.xyz\/privacy\/'/);
   assert.match(faucet, /file: '<path /, 'the file icon exists');
 });
 

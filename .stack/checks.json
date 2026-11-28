@@ -1,1 +1,4 @@
-{ "repo": "eth-faucet", "product": "gully-chain", "checks": [ { "type": "kit", "kit": "gc-switcher", "dir": "web/public" } ] }
+{ "repo": "eth-faucet", "product": "gully-chain", "checks": [
+  { "type": "kit", "kit": "gc-switcher", "dir": "web/public" },
+  { "type": "kit", "kit": "gc-nav", "dir": "web/src/vendor/gc-nav" }
+] }

@@ -4,7 +4,7 @@
 // address gets "This is not your kre8 / Gully ID account" with a one-tap "Use my Gully account".
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Window } from 'happy-dom';
@@ -112,6 +112,9 @@ const comp = (name) => {
 comp('GullySignIn.svelte');
 comp('Faucet.svelte');
 for (const f of ['gullyid.js', 'target.js', 'drips.js']) writeFileSync(join(dir, f), readFileSync(join(WEB, 'src', f)));
+// the vendored shared Gully Chain nav (gc-nav) the page imports
+mkdirSync(join(dir, 'vendor', 'gc-nav'), { recursive: true });
+for (const f of ['gc-nav.js', 'gc-nav-data.js']) writeFileSync(join(dir, 'vendor', 'gc-nav', f), readFileSync(join(WEB, 'src', 'vendor', 'gc-nav', f)));
 const { mount, unmount, flushSync, tick } = await import('svelte');
 const { default: Faucet } = await import(pathToFileURL(join(dir, 'Faucet.js')).href);
 

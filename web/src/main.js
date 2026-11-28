@@ -2,6 +2,7 @@
 // scripts/sync-gullychain-night.mjs; never edit src/night/ by hand)
 import './night/tokens.css';
 import './night/components.css';
+import './vendor/gc-nav/gc-nav.css';
 import { hydrate } from 'svelte';
 import App from './App.svelte';
 
