@@ -40,7 +40,7 @@
 .gcn-mi-x span { color: var(--gcn-text-3); font-size: 12px; line-height: 16px; }
 .gcn-r { margin-left: auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
 .gcn-net { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; border-radius: 999px; background: var(--gcn-raised); color: var(--gcn-text-2); font-size: 12px; font-weight: 600; white-space: nowrap; }
-.gcn-net b { font-variant-numeric: tabular-nums; color: var(--gcn-text); font-weight: 600; }
+.gcn-net b { display: inline-block; min-width: 9ch; font-variant-numeric: tabular-nums; color: var(--gcn-text); font-weight: 600; } /* room for the block number before it arrives: the bar does not shift (CLS) */
 .gcn-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gcn-pri); box-shadow: 0 0 0 4px color-mix(in srgb, var(--gcn-pri) 22%, transparent); }
 .gcn-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--gcn-line); color: var(--gcn-text); background: transparent; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .gcn-btn:hover { background: var(--gcn-raised); }
