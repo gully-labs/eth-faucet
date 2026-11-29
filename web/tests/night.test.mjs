@@ -30,9 +30,10 @@ test('brand-kit logos and badges are byte-identical to the kit', () => {
   for (const [p, h] of Object.entries(KIT)) assert.equal(sha(p), h, p);
 });
 
-test('dark pages use only the dark-background logo variants', () => {
+test('dark badge variants by default; light variants only as the gc-nav footer light-theme badges (gc-theme)', () => {
   const s = src();
-  assert.doesNotMatch(s, /for-light-bg|powered-by-light|gully-labs-light/);
+  assert.doesNotMatch(s.replace(/(coreBadgeLight|labsBadgeLight): '[^']*'/g, ''), /for-light-bg|powered-by-light|gully-labs-light/);
+  assert.match(s, /coreBadgeLight: '\/brand\/gully-core-badge\/gully-core-powered-by-light\.svg'/);
   assert.match(s, /const GC_LOGO = '\/brand\/logo\/gc-icon\.svg'/);
   assert.match(s, /src="\/brand\/mascots\/mascot-builder\.png" width="630" height="502"/);
   // kit v4 has no wordmark file: no v3 wordmark, 3D logo or v3 badge anywhere
