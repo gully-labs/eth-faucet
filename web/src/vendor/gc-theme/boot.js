@@ -1,4 +1,4 @@
-/* gc-theme boot (gully-ops sites/_shared/gc-theme): sets <html data-theme> before first paint. A classic script in
+/* gc-theme boot: sets <html data-theme> before first paint. A classic script in
    <head>, no defer, served from 'self' (no inline script, no CSP hash). Same key and rules as gullychain.xyz:
    Dark default; ?theme=dark|light|system wins for that visit; else the saved choice (localStorage gullychain-theme). */
 (function () {
