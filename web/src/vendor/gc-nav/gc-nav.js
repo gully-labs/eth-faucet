@@ -93,9 +93,24 @@ export const footerHTML = (opts = {}) => toHTML(footerModel(opts));
 const norm = (href) => { try { const u = new URL(href, URLS.home); return u.href; } catch { return href; } };
 // a site may add the standard screen-reader hint to links that open a new tab; it is not part of the label
 const linkText = (h) => h.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/\(opens in a new tab\)/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/\s+/g, ' ').trim();
-/** [{ href, text }] of every link inside the element marked data-gc-nav="<part>" in a page's HTML (first one). */
+/** The page's HTML with the content of the slot (.gcn-slot) and the menu slot (.gcn-mslot) cut out: both belong to the
+ * surface (sign-in, wallet, its own menu), so their links are never compared with the kit. Nested same-name tags count. */
+export function stripSlots(html) {
+  const open = /<(span|div)\b[^>]*\bclass="[^"]*\bgcn-m?slot\b[^"]*"[^>]*>/g;
+  let out = '', from = 0, m;
+  while ((m = open.exec(html))) {
+    const tag = m[1], re = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'g');
+    re.lastIndex = m.index + m[0].length;
+    let depth = 1, t, end = html.length;
+    while ((t = re.exec(html))) { depth += t[1] ? -1 : 1; if (!depth) { end = t.index + t[0].length; break; } }
+    out += html.slice(from, m.index + m[0].length) + `</${tag}>`;
+    from = end; open.lastIndex = end;
+  }
+  return out + html.slice(from);
+}
+/** [{ href, text }] of every link inside the element marked data-gc-nav="<part>" in a page's HTML (first one), slots excluded. */
 export function linksIn(html, part) {
-  const m = html.match(new RegExp(`<(header|footer)[^>]*data-gc-nav="${part}"[\\s\\S]*?</\\1>`));
+  const m = stripSlots(html).match(new RegExp(`<(header|footer)[^>]*data-gc-nav="${part}"[\\s\\S]*?</\\1>`));
   if (!m) return null;
   return [...m[0].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, at, inner]) => ({ href: norm((at.match(/href="([^"]*)"/) || [])[1] || ''), text: linkText(inner) || ((at.match(/aria-label="([^"]*)"/) || [])[1] || '') }));
 }

@@ -2,11 +2,11 @@
   import { onMount, onDestroy } from 'svelte';
   // The one Gully Chain header and footer (gully-ops sites/_shared/gc-nav, vendored byte-identical in src/vendor/gc-nav;
   // owner 2026-11-28: the same links in the same order on every Gully Chain surface). The faucet is not a top item, so no
-  // item is active; the page is dark only (no theme button); the Testnet pill shows the latest block.
+  // item is active; the theme button gives Light / Dark / System (gc-theme, key gullychain-theme, Dark default); the Testnet pill shows the latest block.
   import { headerHTML, footerHTML, hydrate, setBlock } from './vendor/gc-nav/gc-nav.js';
   const GC_LOGO = '/brand/logo/gc-icon.svg';
-  const GC_HEADER = headerHTML({ active: null, logo: GC_LOGO, live: true, app: true, theme: false });
-  const GC_FOOTER = footerHTML({ logo: GC_LOGO, coreBadge: '/brand/gully-core-badge/gully-core-powered-by-dark.svg', coreBadgeLight: '/brand/gully-core-badge/gully-core-powered-by-dark.svg', labsBadge: '/brand/gully-labs/gully-labs-powered-by-dark.svg', labsBadgeLight: '/brand/gully-labs/gully-labs-powered-by-dark.svg' });
+  const GC_HEADER = headerHTML({ active: null, logo: GC_LOGO, live: true, app: true, theme: true });
+  const GC_FOOTER = footerHTML({ logo: GC_LOGO, coreBadge: '/brand/gully-core-badge/gully-core-powered-by-dark.svg', coreBadgeLight: '/brand/gully-core-badge/gully-core-powered-by-light.svg', labsBadge: '/brand/gully-labs/gully-labs-powered-by-dark.svg', labsBadgeLight: '/brand/gully-labs/powered-by-gully-labs-light-2x.png' });
   import { getAddress } from '@ethersproject/address';
   import GullySignIn from './GullySignIn.svelte';
   import { parseTarget, targetCheck, appName, sameAddress } from './target.js';

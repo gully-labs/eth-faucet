@@ -1,18 +1,32 @@
 {
   "source": "gully-labs/gully-ops",
-  "ref": "f788784080a229b4eeb18db110575139d6e51691",
+  "ref": "648b0058d9f481f7d3ae0d82d586aee4437544bc",
   "paths": {
     "src/night/tokens.css": "sites/_shared/gullychain-night/tokens.css",
     "src/night/components.css": "sites/_shared/gullychain-night/components.css",
     "src/night/charts.js": "sites/_shared/gullychain-night/charts.js",
     "public/assets/fonts/inter-var.woff2": "sites/_shared/brand/fonts/inter-var.woff2",
-    "public/assets/fonts/Inter-OFL.txt": "sites/_shared/brand/fonts/Inter-OFL.txt"
+    "public/assets/fonts/Inter-OFL.txt": "sites/_shared/brand/fonts/Inter-OFL.txt",
+    "src/vendor/gc-theme/gc-theme.css": "sites/_shared/gc-theme/gc-theme.css",
+    "src/vendor/gc-theme/gc-theme.mjs": "sites/_shared/gc-theme/gc-theme.mjs",
+    "src/vendor/gc-theme/package.json": "sites/_shared/gc-theme/package.json",
+    "src/vendor/gc-theme/boot.js": "sites/_shared/gc-theme/boot.js",
+    "public/assets/gc-theme/boot.js": "sites/_shared/gc-theme/boot.js",
+    "public/brand/gully-core-badge/gully-core-powered-by-light.svg": "sites/_shared/brand/kit-v4/badges/gully-core/gully-core-powered-by-light.svg",
+    "public/brand/gully-labs/powered-by-gully-labs-light-2x.png": "sites/_shared/chain-hybrid/kit/powered-by-gully-labs-light-2x.png"
   },
   "files": {
     "src/night/tokens.css": "9cca4dec456bff829afb50ba698a0d8f1ee16f68493464ac3cea94eaca68dab2",
     "src/night/components.css": "624c073bde21426cc0465855b65ab14d0b992ca6d94ed6f5810b0fe54ce04e06",
     "src/night/charts.js": "f238cb3cebecc2db33e71bb26fff35a97c0f66289dc8ebac58fd44d61363c4bc",
     "public/assets/fonts/inter-var.woff2": "f052ee44c3728dfd23aba8a4567150bc314d23903026fbb6ad089422c2df56af",
-    "public/assets/fonts/Inter-OFL.txt": "8c8fa881d9091ee315d2c80d207bb73afd4e90a66c9782ca445c5642f25db6dc"
+    "public/assets/fonts/Inter-OFL.txt": "8c8fa881d9091ee315d2c80d207bb73afd4e90a66c9782ca445c5642f25db6dc",
+    "src/vendor/gc-theme/gc-theme.css": "ffa4df249f6fb56546c86be848319301a378317bbb334ea2313695891ed198ad",
+    "src/vendor/gc-theme/gc-theme.mjs": "0f48f280afb33e191e6fe0b751b2279094aefdb0a4d35ff26edd0fb79b164dfb",
+    "src/vendor/gc-theme/package.json": "7e59d6e0c04eb9a430ebcc0a188f18408a21a22a02a572cbcc5c0ad0c33729a9",
+    "src/vendor/gc-theme/boot.js": "62ee6e4e324b1bbf19a923bcc260d2e4ca12a5058523d02b2f7ea72e401dfd3f",
+    "public/assets/gc-theme/boot.js": "62ee6e4e324b1bbf19a923bcc260d2e4ca12a5058523d02b2f7ea72e401dfd3f",
+    "public/brand/gully-core-badge/gully-core-powered-by-light.svg": "4feb3c095b447391cf33e802af306326e099dab58212ddcf9a69c7825d4bea30",
+    "public/brand/gully-labs/powered-by-gully-labs-light-2x.png": "ee5ace0ca0c6eeb84c4f0d4a2930a3a08e4f69a56bfce5200df7eab4ab6e40bd"
   }
 }
