@@ -1,6 +1,6 @@
 {
   "source": "gully-labs/gully-ops",
-  "ref": "648b0058d9f481f7d3ae0d82d586aee4437544bc",
+  "ref": "3a5428cf32da387173bf7705a7e73ea2da61b577",
   "paths": {
     "src/night/tokens.css": "sites/_shared/gullychain-night/tokens.css",
     "src/night/components.css": "sites/_shared/gullychain-night/components.css",
@@ -21,8 +21,8 @@
     "src/night/charts.js": "f238cb3cebecc2db33e71bb26fff35a97c0f66289dc8ebac58fd44d61363c4bc",
     "public/assets/fonts/inter-var.woff2": "f052ee44c3728dfd23aba8a4567150bc314d23903026fbb6ad089422c2df56af",
     "public/assets/fonts/Inter-OFL.txt": "8c8fa881d9091ee315d2c80d207bb73afd4e90a66c9782ca445c5642f25db6dc",
-    "src/vendor/gc-theme/gc-theme.css": "ffa4df249f6fb56546c86be848319301a378317bbb334ea2313695891ed198ad",
-    "src/vendor/gc-theme/gc-theme.mjs": "0f48f280afb33e191e6fe0b751b2279094aefdb0a4d35ff26edd0fb79b164dfb",
+    "src/vendor/gc-theme/gc-theme.css": "074f09dd4571d4d7ccc1ccd09e7052501ebd5b79a2e7c6699e2abf2afd1a4843",
+    "src/vendor/gc-theme/gc-theme.mjs": "3f7051c01fee157dad0352e9a12124e44262d6e4ed66878699c08ef853833e7f",
     "src/vendor/gc-theme/package.json": "7e59d6e0c04eb9a430ebcc0a188f18408a21a22a02a572cbcc5c0ad0c33729a9",
     "src/vendor/gc-theme/boot.js": "62ee6e4e324b1bbf19a923bcc260d2e4ca12a5058523d02b2f7ea72e401dfd3f",
     "public/assets/gc-theme/boot.js": "62ee6e4e324b1bbf19a923bcc260d2e4ca12a5058523d02b2f7ea72e401dfd3f",

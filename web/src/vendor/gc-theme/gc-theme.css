@@ -93,11 +93,8 @@ html[data-theme="light"] {
   --down: #B91C1C;
   --gc-up: #047857;
   --gc-down: #B91C1C;
-  --gl-bg: #FFFFFF;
-  --gl-text: #0A0F0E;
-  --gl-muted: #52625E;
-  --gl-line: #D5DEDB;
-  --gl-grid: rgba(10,15,14,.08);
+  --gn-gradient: linear-gradient(90deg, #00A464, #007A4B);
+  --gc-chain-gradient: linear-gradient(90deg, #00A464, #007A4B);
   --gt-fg-667875: #52625E;
   --gt-fg-ffffff: #0A0F0E;
   --gt-fg-f2f5f7: #0A0F0E;
@@ -207,4 +204,6 @@ html[data-theme="light"] {
   --gt-bd-v-gc-ink: #D5DEDB;
 }
 html[data-theme="light"] body { background-color: #F3F6F5; color: #26302E; }
+/* Gully Live UI tiles drawn with the chain kit's dark class (explorer): the kit's own light values in light */
+html[data-theme="light"] .gl-kit-chain.gl-dark { --gl-ink: #0B0F14; --gl-ink-2: #26302E; --gl-muted: #52625E; --gl-surface: #FFFFFF; --gl-surface-2: #EEF6F2; --gl-line: #D5E3DC; --gl-series-1: #0E9F6E; --gl-series-2: #4C5BD4; --gl-series-3: #C2410C; }
 html[data-theme="light"] ::selection { background: #D6F7E8; color: #0A0F0E; }

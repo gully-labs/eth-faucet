@@ -52,8 +52,7 @@ export const ROLE_TOKENS = {
   '--sl-ok': LIGHT.up, '--sl-danger': LIGHT.err, '--sl-info': LIGHT.link, '--sl-accent-soft': LIGHT.tagBg,
   '--gc-night': LIGHT.bg, '--gc-black': LIGHT.bg, '--gc-text': LIGHT.text, '--gc-line': LIGHT.line, '--grid': 'rgba(10,15,14,.06)',
   '--up': LIGHT.up, '--down': LIGHT.down, '--gc-up': LIGHT.up, '--gc-down': LIGHT.down,
-  // Gully Live UI (explorer) tokens
-  '--gl-bg': LIGHT.surface, '--gl-text': LIGHT.text, '--gl-muted': LIGHT.text3, '--gl-line': LIGHT.line, '--gl-grid': 'rgba(10,15,14,.08)',
+  '--gn-gradient': 'linear-gradient(90deg, #00A464, #007A4B)', '--gc-chain-gradient': 'linear-gradient(90deg, #00A464, #007A4B)',
 };
 
 // Colour literals by where they are used (property class) -> light value. Keys: 6-digit lowercase hex, or "r,g,b"
@@ -167,6 +166,8 @@ ${decl(ROLE_TOKENS)}
 ${[...all].map(([k, v]) => `  ${k}: ${v};`).join('\n')}
 }
 html[data-theme="light"] body { background-color: ${LIGHT.bg}; color: ${LIGHT.text2}; }
+/* Gully Live UI tiles drawn with the chain kit's dark class (explorer): the kit's own light values in light */
+html[data-theme="light"] .gl-kit-chain.gl-dark { --gl-ink: #0B0F14; --gl-ink-2: ${LIGHT.text2}; --gl-muted: ${LIGHT.text3}; --gl-surface: #FFFFFF; --gl-surface-2: #EEF6F2; --gl-line: #D5E3DC; --gl-series-1: #0E9F6E; --gl-series-2: #4C5BD4; --gl-series-3: #C2410C; }
 html[data-theme="light"] ::selection { background: ${LIGHT.tagBg}; color: ${LIGHT.text}; }
 `;
 }
