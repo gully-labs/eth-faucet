@@ -33,13 +33,12 @@ test('brand-kit logos and badges are byte-identical to the kit', () => {
 test('dark pages use only the dark-background logo variants', () => {
   const s = src();
   assert.doesNotMatch(s, /for-light-bg|powered-by-light|gully-labs-light/);
-  assert.match(s, /src="\/brand\/logo\/gc-icon\.svg" width="32" height="32"/);
-  assert.match(s, /src="\/brand\/badges\/badge-dark\.png" width="180" height="48"/);
+  assert.match(s, /const GC_LOGO = '\/brand\/logo\/gc-icon\.svg'/);
   assert.match(s, /src="\/brand\/mascots\/mascot-builder\.png" width="630" height="502"/);
   // kit v4 has no wordmark file: no v3 wordmark, 3D logo or v3 badge anywhere
   assert.doesNotMatch(s, /gullychain-wordmark|gullychain-logo-transparent|gullychain-powered-by|gullychain-mascot/);
   assert.match(s, /gully-labs-powered-by-dark\.svg/);
-  assert.match(s, /<gc-switcher [^>]*theme="dark"/);
+  assert.match(s, /coreBadge: '\/brand\/gully-core-badge\/gully-core-powered-by-dark\.svg'/);
 });
 
 test('no Studio Light colour literals are left in the styles', () => {
@@ -69,15 +68,15 @@ test('header nav reaches dev, docs, bridge, explorer, ecosystem and status, each
   const nav = s.slice(s.indexOf('const NAV = ['), s.indexOf('];', s.indexOf('const NAV = [')));
   for (const u of ['https://dev.gullychain.xyz/', 'https://docs.gullychain.xyz/', 'https://testnet-bridge.gullychain.xyz/', "CHAIN.explorer + '/'", 'https://gullychain.xyz/ecosystem/', 'https://status.gullylabs.xyz/']) assert.ok(nav.includes(u), u);
   assert.equal((nav.match(/icon: '/g) || []).length, 6, 'every nav item has an icon');
-  assert.match(s, /<nav class="topnav"[\s\S]*?\{@html icon\(l\.icon\)\}<\/span><span class="tl">\{l\.name\}/);
-  assert.match(s.slice(s.indexOf('const PRODUCTS = [')), /\{ name: 'Ecosystem', href: 'https:\/\/gullychain\.xyz\/ecosystem\/', icon: 'grid' \}/, 'footer links the ecosystem page');
+  assert.match(s, /\{@html GC_HEADER\}/, 'the shared Gully Chain header (gc-nav)');
 });
 
-test('gc-switcher 1.8.3 (kit v4 dark theme, Gully Chain products only), loaded with its version on both pages', () => {
+test('gc-switcher 1.8.4 (kit v4 dark theme, Gully Chain products only), loaded with its version on both pages', () => {
   const js = readFileSync(join(WEB, 'public/gc-switcher.js'), 'utf8');
-  assert.match(js, /GC_SWITCHER_VERSION = '1\.8\.3'/);
+  assert.match(js, /GC_SWITCHER_VERSION = '1\.8\.4'/);
   assert.doesNotMatch(js.slice(js.indexOf('var PRODUCTS')), /href: 'https:\/\/[a-z.]*kre8\.fun/, 'no kre8 entries in the grid (since 1.8.2)');
-  for (const f of ['index.html', '404.html']) assert.match(readFileSync(join(WEB, f), 'utf8'), /gc-switcher\.js\?v=1\.8\.3/, f);
+  // the app page carries the shared Gully Chain header (gc-nav) instead; the 404 page keeps the switcher
+  assert.match(readFileSync(join(WEB, '404.html'), 'utf8'), /gc-switcher\.js\?v=1\.8\.4/, '404.html');
 });
 
 // GN 2.0 / brand kit v4: no kit v3 colour literal or Exo 2 left in the faucet's own sources (src/night/ is vendored).

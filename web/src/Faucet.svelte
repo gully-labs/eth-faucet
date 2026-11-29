@@ -1,5 +1,12 @@
 <script>
   import { onMount, onDestroy } from 'svelte';
+  // The one Gully Chain header and footer (gully-ops sites/_shared/gc-nav, vendored byte-identical in src/vendor/gc-nav;
+  // owner 2026-11-28: the same links in the same order on every Gully Chain surface). The faucet is not a top item, so no
+  // item is active; the page is dark only (no theme button); the Testnet pill shows the latest block.
+  import { headerHTML, footerHTML, hydrate, setBlock } from './vendor/gc-nav/gc-nav.js';
+  const GC_LOGO = '/brand/logo/gc-icon.svg';
+  const GC_HEADER = headerHTML({ active: null, logo: GC_LOGO, live: true, app: true, theme: false });
+  const GC_FOOTER = footerHTML({ logo: GC_LOGO, coreBadge: '/brand/gully-core-badge/gully-core-powered-by-dark.svg', coreBadgeLight: '/brand/gully-core-badge/gully-core-powered-by-dark.svg', labsBadge: '/brand/gully-labs/gully-labs-powered-by-dark.svg', labsBadgeLight: '/brand/gully-labs/gully-labs-powered-by-dark.svg' });
   import { getAddress } from '@ethersproject/address';
   import GullySignIn from './GullySignIn.svelte';
   import { parseTarget, targetCheck, appName, sameAddress } from './target.js';
@@ -10,7 +17,7 @@
   const CHAIN = {
     id: 485590,
     hex: '0x768d6',
-    name: 'GullyChain Testnet',
+    name: 'Gully Chain Testnet',
     rpc: 'https://testnet-rpc.gullychain.xyz',
     explorer: 'https://testnet.gullyscan.xyz',
   };
@@ -34,7 +41,7 @@
   // Footer: every GullyChain product, same tab (one product family). the consumer app is listed only on the
   // Ecosystem pages (owner 2026-10-30), so it is not here.
   const PRODUCTS = [
-    { name: 'GullyChain', href: 'https://gullychain.xyz/', icon: 'globe' },
+    { name: 'Gully Chain', href: 'https://gullychain.xyz/', icon: 'globe' },
     { name: 'Bridge', href: 'https://testnet-bridge.gullychain.xyz/', icon: 'arrows' },
     { name: 'Explorer', href: CHAIN.explorer + '/', icon: 'search' },
     { name: 'Sentry', href: 'https://sentry.gullychain.xyz/', icon: 'shield' },
@@ -479,6 +486,9 @@
       infoError = true;
     }
   }
+  let gcUnhydrate = null;
+  onMount(() => { gcUnhydrate = hydrate(document); return () => gcUnhydrate?.(); });
+  $: if (typeof document !== 'undefined') setBlock(blockNumber);
   onMount(async () => {
     restoreLastKnown();
     await loadInfo();
@@ -501,7 +511,7 @@
     };
   }
 
-  $: if (faucetInfo.payout) document.title = `GullyChain Testnet Faucet · ${faucetInfo.payout} ${faucetInfo.symbol} a day`;
+  $: if (faucetInfo.payout) document.title = `Gully Chain Testnet Faucet · ${faucetInfo.payout} ${faucetInfo.symbol} a day`;
 
   $: if (
     mounted &&
@@ -696,24 +706,7 @@
 
 <a class="skip" href="#claim">Skip to the faucet</a>
 
-<header class="nav">
-  <div class="wrap">
-    <div class="brand">
-      <!-- brand kit v4 logo/gc-icon.svg (byte for byte) on night; kit v4 has no wordmark file, so the icon stands alone.
-           The switcher hides its own logo (logo="off") so the mark shows once. gc-switcher: public/gc-switcher.js, canonical gully-ops sites/_shared/gc-switcher -->
-      <a class="logo" href="https://gullychain.xyz/" aria-label="Gully Chain home"><img src="/brand/logo/gc-icon.svg" width="32" height="32" alt="Gully Chain" /></a>
-      <gc-switcher current="faucet" theme="dark" logo="off"></gc-switcher>
-    </div>
-    <nav class="topnav" aria-label="Gully Chain"><ul>{#each NAV as l}<li><a href={l.href} title={l.name}><span class="ic">{@html icon(l.icon)}</span><span class="tl">{l.name}</span></a></li>{/each}</ul></nav>
-    <div class="navr">
-      <span class="pill" class:live={blockNumber != null} class:flash={blockBumped} role="status" aria-live="polite" title="Latest block from {CHAIN.rpc}"><span class="dot" aria-hidden="true"></span><span>{blockNumber == null ? 'Connecting' : 'Live · #' + fmtBlock(blockNumber)}</span></span>
-      <button type="button" class="btn ter sm hide-s" onclick={addToWallet} disabled={addingChain}><span class="ic">{@html icon(networkAdded ? 'check' : 'wallet')}</span>Add to wallet</button>
-      <button type="button" class="menubtn" aria-label="Menu" aria-expanded={menuOpen} aria-controls="mnav" onclick={() => (menuOpen = !menuOpen)}><span class="ic">{@html icon(menuOpen ? 'x' : 'menu')}</span></button>
-    </div>
-  </div>
-  {#if menuOpen}<nav class="mnav" id="mnav" aria-label="Gully Chain menu"><ul>{#each NAV as l}<li><a href={l.href} onclick={() => (menuOpen = false)}><span class="ic">{@html icon(l.icon)}</span><span>{l.name}</span></a></li>{/each}</ul></nav>{/if}
-</header>
-<svelte:window onkeydown={(e) => { if (e.key === 'Escape') menuOpen = false; }} />
+{@html GC_HEADER}
 
 <main>
   <section class="hero" aria-labelledby="h1">
@@ -814,7 +807,7 @@
           {/if}
                         <p class="hint">Next claim in {faucetInfo.window_hours || 24} hours. What to do with it:</p>
               <div class="ctas">
-                <button type="button" class="btn ter sm" onclick={addToWallet} disabled={addingChain}><span class="ic">{@html icon(networkAdded ? 'check' : 'plus')}</span>{networkAdded ? 'Network added' : 'Add GullyChain Testnet'}</button>
+                <button type="button" class="btn ter sm" onclick={addToWallet} disabled={addingChain}><span class="ic">{@html icon(networkAdded ? 'check' : 'plus')}</span>{networkAdded ? 'Network added' : 'Add Gully Chain Testnet'}</button>
                 <a class="btn ter sm glow" href={LINKS[0].href} target="_blank" rel="noopener noreferrer"><span class="ic">{@html icon('rocket')}</span>Start building<span class="ic ar">{@html icon('arrow')}</span></a>
               </div>
             </div>
@@ -872,14 +865,14 @@
         <div><dt>Currency</dt><dd>ETH</dd></div>
         <div><dt>Explorer</dt><dd class="mono"><a href={CHAIN.explorer} target="_blank" rel="noopener noreferrer">{CHAIN.explorer.replace('https://', '')}</a></dd></div>
       </dl>
-      <button type="button" class="btn ter sm netadd" onclick={addToWallet} disabled={addingChain}><span class="ic">{@html icon(networkAdded ? 'check' : 'plus')}</span>{networkAdded ? 'Network added' : 'Add GullyChain Testnet'}</button>
+      <button type="button" class="btn ter sm netadd" onclick={addToWallet} disabled={addingChain}><span class="ic">{@html icon(networkAdded ? 'check' : 'plus')}</span>{networkAdded ? 'Network added' : 'Add Gully Chain Testnet'}</button>
     </div>
     <div class="group band">
       <div class="band-copy">
         <p class="lab cy"><span class="ic">{@html icon('arrows')}</span>Need more than {faucetInfo.payout} {faucetInfo.symbol}?</p>
         <h2>Bridge from Arbitrum Sepolia</h2>
         <p class="muted">Deposit Arbitrum Sepolia ETH through the testnet bridge.</p>
-        {#if faucetInfo.dev_tier}<p class="muted" data-testid="dev-tier">Building on GullyChain? Verified developers get <b>{faucetInfo.dev_tier.payout} {faucetInfo.symbol}</b> every {faucetInfo.dev_tier.window_hours} h with the same Gully ID sign-in. Email <a href="mailto:team@gullylabs.xyz?subject=Faucet%20developer%20tier">team@gullylabs.xyz</a> with your Gully ID and what you are building.</p>{/if}
+        {#if faucetInfo.dev_tier}<p class="muted" data-testid="dev-tier">Building on Gully Chain? Verified developers get <b>{faucetInfo.dev_tier.payout} {faucetInfo.symbol}</b> every {faucetInfo.dev_tier.window_hours} h with the same Gully ID sign-in. Email <a href="mailto:team@gullylabs.xyz?subject=Faucet%20developer%20tier">team@gullylabs.xyz</a> with your Gully ID and what you are building.</p>{/if}
         <div class="ctas">
           <a class="btn ter sm" href={LINKS[1].href} target="_blank" rel="noopener noreferrer"><span class="ic">{@html icon('arrows')}</span>Bridge<span class="ic ar">{@html icon('arrow')}</span></a>
           <a class="btn ter sm" href={LINKS[0].href} target="_blank" rel="noopener noreferrer"><span class="ic">{@html icon('rocket')}</span>Start building<span class="ic ar">{@html icon('arrow')}</span></a>
@@ -893,19 +886,7 @@
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <div><a class="fwm" href="https://gullychain.xyz" aria-label="Gully Chain home"><img src="/brand/logo/gc-icon.svg" width="32" height="32" alt="Gully Chain" loading="lazy" /></a><span class="tag">Testnet faucet · chain {CHAIN.id}</span></div>
-    <nav class="fnav" aria-label="GullyChain products"><ul>{#each PRODUCTS as l}<li><a href={l.href}><span class="ic">{@html icon(l.icon)}</span>{l.name}</a></li>{/each}<li><a href={SOURCE} target="_blank" rel="noopener noreferrer"><span class="ic">{@html icon('branch')}</span>Source</a></li><li><a href={ECOSYSTEM} target="_blank" rel="noopener noreferrer"><span class="ic">{@html icon('layers')}</span>Gully ecosystem →</a></li></ul></nav>
-    <ul class="fnav" aria-label="Legal" data-testid="legal">{#each LEGAL as l}<li><a href={l.href} target="_blank" rel="noopener noreferrer"><span class="ic">{@html icon(l.icon)}</span>{l.name}<span class="gn-sr"> (opens in a new tab)</span></a></li>{/each}</ul>
-    <ul class="fnav" aria-label="Official GullyChain channels">{#each SOCIALS as l}<li><a href={l.href} target="_blank" rel="noopener noreferrer"><span class="ic">{@html icon(l.icon)}</span>{l.name}</a></li>{/each}</ul>
-    <div class="fbot">
-      <p class="copy2">Testnet only. Tokens have no value. MIT, a fork of chainflag/eth-faucet.</p>
-      <span class="fbadges"><a class="gcb" href="https://gullychain.xyz" aria-label="Powered by GullyChain"><img src="/brand/badges/badge-dark.png" width="180" height="48" alt="Powered by GullyChain" loading="lazy" /></a>
-      <a class="glb" href="https://gullylabs.xyz" target="_blank" rel="noopener noreferrer" aria-label="Powered by Gully Labs (opens in a new tab)"><img src="/brand/gully-labs/gully-labs-powered-by-dark.svg" width="128" height="44" alt="Powered by Gully Labs" loading="lazy" /></a></span>
-    </div>
-  </div>
-</footer>
+{@html GC_FOOTER}
 
 <div class="tip" class:on={tipOn} style="left:{tipX}px;top:{tipY}px" role="tooltip">{@html tipHtml}</div>
 

@@ -85,7 +85,7 @@ function walk(dir, out = []) {
 }
 const PUBLIC = walk('public');
 const OWN = [
-  ...walk('src').filter((f) => TEXT.test(f) && !f.startsWith('src/night/')),
+  ...walk('src').filter((f) => TEXT.test(f) && !f.startsWith('src/night/') && !f.startsWith('src/vendor/')), // vendored kits are checked by their own tests
   ...PUBLIC.filter((f) => TEXT.test(f) && !/gc-(switcher|connect)\.js$/.test(f)),
   'index.html',
   '404.html',
