@@ -358,6 +358,8 @@
   $: signInOptional = mounted && mode === 'optional';
   $: hasAddress = !!(input || '').trim();
   $: payoutLabel = faucetInfo.payout ? `${faucetInfo.payout} ${faucetInfo.symbol}` : '–';
+  // until /api/info answers, the promise holds the optional-mode text (the live mode) invisibly, so it does not grow later
+  $: holding = !faucetInfo.payout && !infoError;
   $: heroAmount = faucetInfo.payout || infoError ? payoutLabel : '0.000 ETH'; // invisible until /api/info answers: it only holds the line
   $: steps = needSignIn ? ['Sign in', 'Claim', 'Done'] : ['Enter address', 'Request ETH', 'Done'];
   $: cur = needSignIn ? (paid ? 4 : !gullyToken ? 1 : 2) : paid ? 4 : hasAddress ? 2 : 1;
@@ -714,7 +716,7 @@
       <div class="copy">
         <span class="badge">Testnet faucet · chain {CHAIN.id}</span>
         <h1 id="h1">Testnet ETH, <em class:hold={!faucetInfo.payout && !infoError}>{heroAmount.replace(' ', '\u00a0')}</em> a day</h1>
-        <p class="promise" data-testid="promise">{#if needSignIn}Sign in with Gully ID, then one claim per account, address and IP every 24 hours.{:else if signInOptional}Paste any wallet address: one claim per address and per IP every 24 hours. Signing in with Gully ID is optional and also funds brand-new wallets.{:else}Paste any wallet address: one claim per address and per IP every 24 hours.{/if} {#if faucetInfo.token}Each claim also sends <b>{faucetInfo.token.amount} {faucetInfo.token.symbol}</b> (test stablecoin) while the daily {faucetInfo.token.symbol} budget lasts, for Gully Pay checkout and swaps. {/if}<b>Testnet ETH has no value</b>; use it to try the app, deploy contracts and test the bridge.</p>
+        <p class="promise" class:hold={holding} data-testid="promise">{#if needSignIn}Sign in with Gully ID, then one claim per account, address and IP every 24 hours.{:else if signInOptional || holding}Paste any wallet address: one claim per address and per IP every 24 hours. Signing in with Gully ID is optional and also funds brand-new wallets.{:else}Paste any wallet address: one claim per address and per IP every 24 hours.{/if} {#if faucetInfo.token}Each claim also sends <b>{faucetInfo.token.amount} {faucetInfo.token.symbol}</b> (test stablecoin) while the daily {faucetInfo.token.symbol} budget lasts, for Gully Pay checkout and swaps. {/if}<b>Testnet ETH has no value</b>; use it to try the app, deploy contracts and test the bridge.</p>
 
         <ol class="stepper" aria-label="Steps" data-testid="stepper">
           {#each steps as label, i}
@@ -783,7 +785,11 @@
             </div>
           {/if}
           {#if fieldError}<p id="address-err" class="ferr">{fieldError}</p>{/if}
-{#if faucetInfo.eligibility_check}<p class="hint" data-testid="who-is-paid">{#if needSignIn}Pays your Gully wallet, or any address with a transaction on Gully Chain or Arbitrum Sepolia. Empty addresses are refused.{:else if signInOptional && gullyToken}Signed in with Gully ID: any address works, brand-new wallets included.{:else if signInOptional}Works for any wallet that has made a transaction on Gully Chain or Arbitrum Sepolia. Brand-new wallet? Sign in with Gully ID below.{:else}Works for any wallet that has made a transaction on Gully Chain or Arbitrum Sepolia.{/if}</p>{/if}
+{#if faucetInfo.eligibility_check || holding}<p class="hint" class:hold={holding} data-testid="who-is-paid">{#if needSignIn}Pays your Gully wallet, or any address with a transaction on Gully Chain or Arbitrum Sepolia. Empty addresses are refused.{:else if signInOptional && gullyToken}Signed in with Gully ID: any address works, brand-new wallets included.{:else if signInOptional || holding}Works for any wallet that has made a transaction on Gully Chain or Arbitrum Sepolia. Brand-new wallet? Sign in with Gully ID below.{:else}Works for any wallet that has made a transaction on Gully Chain or Arbitrum Sepolia.{/if}</p>{/if}
+          {/if}
+          {#if holding && !infoError}
+            <!-- holds the optional sign-in block's place until /api/info answers (no layout shift when it appears) -->
+            <div class="gidopt gid-hold" aria-hidden="true"></div>
           {/if}
           {#if signInOptional}
             <!-- optional, secondary, under the address and the claim button: it stays mounted after a claim (hidden) so the session is kept -->
@@ -997,6 +1003,7 @@
   .copy h1 em { font-style: normal; font-variant-numeric: tabular-nums; background: var(--gn-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .copy .promise { color: var(--text-2); font-size: 15px; max-width: 540px; margin: 0; line-height: var(--gn-lh); }
   .copy .promise b { color: var(--text); }
+  .copy .promise.hold { visibility: hidden; }
   .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
 
   /* stepper */
@@ -1041,6 +1048,10 @@
   /* optional "Sign in with Gully ID": a secondary block under the address and the claim button */
   .gidopt { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 4px; }
   .gidopt[hidden] { display: none; }
+  /* the optional sign-in block's measured height (signed out): 132 px of content, 152 px where its text wraps on phones */
+  .gid-hold { height: 132px; box-sizing: content-box; }
+  @media (max-width: 600px) { .gid-hold { height: 152px; } }
+  .hint.hold { visibility: hidden; }
   .hint { margin: 0; font-size: 13px; color: var(--muted-c); overflow-wrap: anywhere; }
   .hint.consent a { color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
   .hint.consent a:hover { color: var(--text); }
