@@ -6,7 +6,7 @@
 // Gully Chain products (Sign in with Gully ID and the app entry are features); "Gully Chain" is two words; the header action
 // "Start building" goes to the developer portal quickstart (gc-chrome.json); social links live in the footer (no top X bar).
 // Community items = sites/_shared/community.json (the official channel list), same order.
-export const VERSION = '1.0.4';
+export const VERSION = '1.0.7';
 
 export const URLS = {
   home: 'https://gullychain.xyz/',
@@ -108,3 +108,48 @@ export const FOOTER = {
   copy: '© 2026 Gully Labs',
   note: 'Testnet · no real value',
 };
+
+// ---------------------------------------------------------------- networks (1.0.6)
+// The lists above are the TESTNET nav (the default: every consumer that passes no network renders exactly what 1.0.5
+// rendered). dataFor('mainnet') derives the mainnet nav from the SAME lists, so the two cannot drift: testnet hosts are
+// swapped for the mainnet hosts on record in gully-ops stack/registry/products.json (gully-chain: bridge.gullychain.xyz,
+// gullyscan.xyz; peddleswap: peddleswap.xyz), testnet-only items are left out (faucet, the Testnet page) and the
+// testnet wording goes. A testnet item with no mainnet host on record is left out, never guessed.
+export const NETWORKS = {
+  testnet: { id: 'testnet', pill: 'Testnet' },
+  mainnet: {
+    id: 'mainnet', pill: 'Mainnet',
+    hosts: {
+      'https://testnet-bridge.gullychain.xyz/': 'https://bridge.gullychain.xyz/',
+      'https://testnet.gullyscan.xyz/': 'https://gullyscan.xyz/',
+      'https://testnet.peddleswap.xyz/': 'https://peddleswap.xyz/',
+    },
+    drop: [URLS.faucet, 'https://gullychain.xyz/testnet/'],
+    desc: { 'Trade from Telegram (testnet)': 'Trade from Telegram' },
+    blurb: 'The Arbitrum Orbit L3 for creators and culture. Chain ID 48559.',
+    note: null,
+  },
+};
+/** hosts that only exist on testnet: a mainnet header or footer that names one is wrong (auditNav) */
+export const TESTNET_HOSTS = ['testnet-bridge.gullychain.xyz', 'testnet.gullyscan.xyz', 'faucet.gullychain.xyz', 'testnet.peddleswap.xyz', 'testnet-rpc.gullychain.xyz', 'gullychain.xyz/testnet/'];
+
+const cache = {};
+/** { URLS, TOP, MENUS, ACTIONS, FOOTER, NETWORK } for 'testnet' (default, the exports above) or 'mainnet' */
+export function dataFor(network = 'testnet') {
+  if (network !== 'mainnet') return { URLS, TOP, MENUS, ACTIONS, FOOTER, NETWORK: NETWORKS.testnet };
+  if (cache.mainnet) return cache.mainnet;
+  const n = NETWORKS.mainnet;
+  const swap = (href) => n.hosts[href] || href;
+  const keep = (l) => !n.drop.includes(l.href);
+  const fix = (l) => ({ ...l, href: swap(l.href), ...(l.desc && n.desc[l.desc] ? { desc: n.desc[l.desc] } : {}) });
+  const urls = Object.fromEntries(Object.entries(URLS).filter(([, v]) => !n.drop.includes(v)).map(([k, v]) => [k, swap(v)]));
+  cache.mainnet = {
+    URLS: urls,
+    TOP: TOP.filter(keep).map(fix),
+    MENUS: Object.fromEntries(Object.entries(MENUS).map(([k, v]) => [k, v.filter(keep).map(fix)])),
+    ACTIONS: ACTIONS.filter(keep).map(fix),
+    FOOTER: { ...FOOTER, blurb: n.blurb, note: n.note, columns: FOOTER.columns.map((c) => ({ ...c, links: c.links.filter(keep).map(fix) })) },
+    NETWORK: n,
+  };
+  return cache.mainnet;
+}

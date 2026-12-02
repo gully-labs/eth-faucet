@@ -16,3 +16,55 @@ test('the source renders the kit, not its own header, footer, switcher or X bar'
   assert.doesNotMatch(src, /<gc-switcher [a-z]|<header class="nav"|<footer>\n/);
   assert.doesNotMatch(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), /gully-x-banner\.js|gc-switcher\.js/);
 });
+
+// gc-nav 1.0.7 (owner 2026-12-02: "old gullylabs logo why? make nav smaller also on footer"): the footer's Powered by
+// Gully Labs badge is the Gully Labs kit file in both themes, never the retired flask badge, anywhere this repo serves files.
+import { createHash } from 'node:crypto';
+import { readdirSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { headerHTML, footerHTML, LABS_BADGE_SHA256, RETIRED_LABS_BADGE_SHA256 } from '../src/vendor/gc-nav/gc-nav.js';
+
+const WEB = fileURLToPath(new URL('..', import.meta.url));
+const sha = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
+const walk = (dir) => (existsSync(dir) ? readdirSync(dir).flatMap((n) => { const p = join(dir, n); return statSync(p).isDirectory() ? walk(p) : [p]; }) : []);
+const FOOTER_OPTS = () => {
+  const src = readFileSync(join(WEB, 'src/Faucet.svelte'), 'utf8');
+  const m = src.match(/const GC_FOOTER = footerHTML\(\{([^\n]*)\}\);/);
+  assert.ok(m, 'Faucet.svelte builds GC_FOOTER with footerHTML({...})');
+  const opt = (k) => (m[1].match(new RegExp(`\\b${k}: '([^']*)'`)) || [])[1];
+  return { coreBadge: opt('coreBadge'), coreBadgeLight: opt('coreBadgeLight'), labsBadge: opt('labsBadge'), labsBadgeLight: opt('labsBadgeLight') };
+};
+
+test('the Powered by Gully Labs badges the footer shows are the Gully Labs kit files (dark and light)', () => {
+  const o = FOOTER_OPTS();
+  assert.ok(o.labsBadge && o.labsBadgeLight, 'both theme badges are passed');
+  assert.equal(sha(join(WEB, 'public', o.labsBadge)), LABS_BADGE_SHA256.dark);
+  assert.equal(sha(join(WEB, 'public', o.labsBadgeLight)), LABS_BADGE_SHA256.light);
+  // every other place this repo shows the badge (404 page, README assets) is a kit file too
+  for (const p of [...walk(join(WEB, 'public')), ...walk(join(WEB, '..', '.github', 'assets'))].filter((f) => /gully-labs[^/\\]*powered-by|powered-by-(dark|light)\.svg$/.test(f) && !/gully-core/.test(f))) {
+    assert.ok(Object.values(LABS_BADGE_SHA256).includes(sha(p)), `${relative(WEB, p)} is not a Gully Labs kit badge`);
+  }
+});
+test('no retired Gully Labs badge (the flask look) in any served folder, by hash or by name', () => {
+  const served = [...walk(join(WEB, 'public')), ...walk(join(WEB, 'dist')), ...walk(join(WEB, '..', '.github', 'assets'))];
+  assert.ok(served.length > 10);
+  for (const p of served) {
+    assert.doesNotMatch(p, /powered-by-gully-labs-/, `retired badge name: ${relative(WEB, p)}`);
+    assert.ok(!RETIRED_LABS_BADGE_SHA256.includes(sha(p)), `retired badge bytes: ${relative(WEB, p)}`);
+  }
+  for (const f of ['src/Faucet.svelte', '404.html', 'index.html', 'scripts/sync-gullychain-night.mjs', 'night.lock.json']) {
+    assert.doesNotMatch(readFileSync(join(WEB, f), 'utf8'), /powered-by-gully-labs-/, `${f} still names the retired badge`);
+  }
+});
+test('the header and footer as the faucet renders them pass the kit audit at 1.0.7 (compact bar, 32 px badges)', () => {
+  const header = headerHTML({ active: null, logo: '/brand/logo/gc-icon.svg', live: true, app: true, theme: true });
+  const footer = footerHTML({ logo: '/brand/logo/gc-icon.svg', ...FOOTER_OPTS() });
+  assert.deepEqual(auditNav(header + footer), []);
+  assert.match(header, /data-gcn-version="1\.0\.7"/);
+  assert.match(header, /<img[^>]*width="24" height="24"/, '24 px mark');
+  assert.match(footer, /gully-labs-powered-by-dark\.svg/);
+  assert.match(footer, /gully-labs-powered-by-light\.svg/);
+  assert.match(footer, /height="32"/);
+  assert.doesNotMatch(footer, /\.png/);
+});

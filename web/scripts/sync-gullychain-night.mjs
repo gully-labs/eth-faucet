@@ -29,7 +29,7 @@ export const FILES = [
   ['sites/_shared/gc-theme/boot.js', 'src/vendor/gc-theme/boot.js'],
   ['sites/_shared/gc-theme/boot.js', 'public/assets/gc-theme/boot.js'],
   ['sites/_shared/brand/kit-v4/badges/gully-core/gully-core-powered-by-light.svg', 'public/brand/gully-core-badge/gully-core-powered-by-light.svg'],
-  ['sites/_shared/chain-hybrid/kit/powered-by-gully-labs-light-2x.png', 'public/brand/gully-labs/powered-by-gully-labs-light-2x.png'],
+  ['sites/_shared/landing/brand/gully-labs-badge/powered-by-light.svg', 'public/brand/gully-labs/gully-labs-powered-by-light.svg'],
 ];
 const sha = (buf) => createHash('sha256').update(buf).digest('hex');
 

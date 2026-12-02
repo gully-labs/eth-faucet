@@ -1,7 +1,7 @@
 {
   "name": "@gully/gc-theme",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "Light / Dark / System for the Gully Chain terminal surfaces (docs, dev, explorer, faucet). Vendor byte-identical."
 }

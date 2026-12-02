@@ -3,6 +3,7 @@
 //   import * as React from 'react'; import { createGcNav } from './vendor/gc-nav/gc-nav-react.js';
 //   const { GcHeader, GcFooter } = createGcNav(React);
 //   <GcHeader active="bridge" logo="/brand/logo/gc-icon.svg" menu={signInForPhones}>{signIn}{wallet}</GcHeader>
+//   (network="mainnet" on a mainnet build, on GcHeader and GcFooter alike; the default is testnet)
 import { headerModel, footerModel, hydrate } from './gc-nav.js';
 
 const RENAME = { class: 'className', 'stroke-width': 'strokeWidth', 'stroke-linecap': 'strokeLinecap', 'stroke-linejoin': 'strokeLinejoin', tabindex: 'tabIndex', for: 'htmlFor' };

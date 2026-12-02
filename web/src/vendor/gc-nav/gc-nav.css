@@ -1,6 +1,8 @@
 /* gc-nav: the one Gully Chain header + footer. Own tokens (Gully Chain kit v4 + the approved hybrid light set, AA-checked
    in gully-ops sites/_shared/gc-nav/gc-nav.test.mjs), so every surface draws it the same whatever its own stylesheet.
-   Theme = [data-theme] on <html> (key gullychain-theme), Dark by default. 4 px grid. */
+   Theme = [data-theme] on <html> (key gullychain-theme), Dark by default. 4 px grid.
+   1.0.7 (owner 2026-12-02, "make nav smaller also on footer"): compact bar, 56 px on desktop and 52 px on phones (--gcn-h),
+   14 px links with 16 px icons, 36 px buttons on desktop (44 px taps on phones), a tighter footer. Links, labels, order unchanged. */
 .gcn-top, .gcn-foot {
   --gcn-bg: #0A0F0E; --gcn-surface: #1A1F1E; --gcn-raised: #232A28; --gcn-line: rgba(102,120,117,.42);
   --gcn-text: #FFFFFF; --gcn-text-2: #D0D5DA; --gcn-text-3: #8FA09C; --gcn-link: #2CF29A;
@@ -14,19 +16,20 @@
 }
 .gcn-top *, .gcn-foot * { box-sizing: border-box; }
 .gcn-top a, .gcn-foot a { text-decoration: none; }
-.gcn-ic { width: 18px; height: 18px; flex: none; }
+.gcn-ic { width: 16px; height: 16px; flex: none; }
+.gcn-top { --gcn-h: 56px; }
 .gcn-top :focus-visible, .gcn-foot :focus-visible { outline: 2px solid var(--gcn-link); outline-offset: 2px; border-radius: 8px; }
 
 /* header */
 .gcn-top { position: sticky; top: 0; z-index: 60; background: color-mix(in srgb, var(--gcn-bg) 88%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 -1px 0 var(--gcn-line); }
-.gcn-in { display: flex; align-items: center; gap: 16px; height: 64px; max-width: 1440px; margin: 0 auto; padding: 0 24px; }
-.gcn-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--gcn-text); font-weight: 700; font-size: 16px; letter-spacing: -.01em; white-space: nowrap; min-height: 44px; }
-.gcn-brand img { width: 28px; height: 28px; display: block; }
-.gcn-nav { display: flex; align-items: center; gap: 4px; }
-.gcn-l { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 8px; color: var(--gcn-text-2); font-size: 14px; font-weight: 550; white-space: nowrap; }
+.gcn-in { display: flex; align-items: center; gap: 12px; height: var(--gcn-h); max-width: 1440px; margin: 0 auto; padding: 0 24px; }
+.gcn-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--gcn-text); font-weight: 700; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; min-height: 44px; }
+.gcn-brand img { width: 24px; height: 24px; display: block; }
+.gcn-nav { display: flex; align-items: center; gap: 2px; }
+.gcn-l { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; border-radius: 8px; color: var(--gcn-text-2); font-size: 14px; font-weight: 550; white-space: nowrap; }
 .gcn-l:hover, .gcn-dd:hover > .gcn-l, .gcn-dd:focus-within > .gcn-l { background: var(--gcn-raised); color: var(--gcn-text); }
 .gcn-l[aria-current="page"] { color: var(--gcn-link); background: color-mix(in srgb, var(--gcn-pri) 12%, transparent); }
-.gcn-chev { width: 14px; height: 14px; margin-left: -4px; opacity: .7; }
+.gcn-chev { width: 12px; height: 12px; margin-left: -2px; opacity: .7; }
 .gcn-dd { position: relative; }
 .gcn-dd-m { position: absolute; top: calc(100% + 8px); left: 0; z-index: 2; width: 360px; padding: 8px; background: var(--gcn-surface); border: 1px solid var(--gcn-line); border-radius: 12px; box-shadow: var(--gcn-shadow); opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .16s ease, transform .16s ease, visibility 0s .16s; }
 .gcn-dd-m::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
@@ -39,10 +42,10 @@
 .gcn-mi-x b { color: var(--gcn-text); font-size: 14px; font-weight: 600; line-height: 20px; }
 .gcn-mi-x span { color: var(--gcn-text-3); font-size: 12px; line-height: 16px; }
 .gcn-r { margin-left: auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
-.gcn-net { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; border-radius: 999px; background: var(--gcn-raised); color: var(--gcn-text-2); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.gcn-net { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 10px; border-radius: 999px; background: var(--gcn-raised); color: var(--gcn-text-2); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .gcn-net b { display: inline-block; min-width: 9ch; font-variant-numeric: tabular-nums; color: var(--gcn-text); font-weight: 600; } /* room for the block number before it arrives: the bar does not shift (CLS) */
 .gcn-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gcn-pri); box-shadow: 0 0 0 4px color-mix(in srgb, var(--gcn-pri) 22%, transparent); }
-.gcn-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--gcn-line); color: var(--gcn-text); background: transparent; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.gcn-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--gcn-line); color: var(--gcn-text); background: transparent; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .gcn-btn:hover { background: var(--gcn-raised); }
 .gcn-btn.gcn-pri { background: var(--gcn-pri); border-color: var(--gcn-pri); color: var(--gcn-on-pri); }
 .gcn-btn.gcn-pri:hover { background: var(--gcn-pri-h); border-color: var(--gcn-pri-h); }
@@ -50,7 +53,7 @@
 .gcn-mslot { display: none; }
 .gcn-mslot:empty { display: none !important; }
 .gcn-f5.gcn-open .gcn-mslot { display: block; padding-top: 8px; margin-top: 4px; box-shadow: inset 0 1px 0 var(--gcn-line); }
-.gcn-icb { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--gcn-line); background: transparent; color: var(--gcn-text); cursor: pointer; padding: 0; flex: none; }
+.gcn-icb { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--gcn-line); background: transparent; color: var(--gcn-text); cursor: pointer; padding: 0; flex: none; }
 .gcn-icb:hover { background: var(--gcn-raised); }
 .gcn-theme .gcn-ic { display: none; }
 .gcn-theme:not([data-pref]) .gcn-ic:first-child, .gcn-theme[data-pref="dark"] .gcn-ic:nth-child(1), .gcn-theme[data-pref="light"] .gcn-ic:nth-child(2), .gcn-theme[data-pref="system"] .gcn-ic:nth-child(3) { display: block; }
@@ -58,18 +61,18 @@
 /* Fit (no sideways scroll at any width, whatever a surface puts in the slot): CSS sets the baseline per width, then the
    runtime (gc-nav.js fit) adds .gcn-f1..f5 one at a time while the row is still wider than the bar. */
 .gcn-in > * { flex: none; }
-@media (max-width: 1599px) { .gcn-net { display: none; } .gcn-act-app .gcn-btn-l { display: none; } .gcn-act-app { width: 40px; padding: 0; } }
+@media (max-width: 1599px) { .gcn-net { display: none; } .gcn-act-app .gcn-btn-l { display: none; } .gcn-act-app { width: 36px; padding: 0; } }
 .gcn-f1 .gcn-net { display: none; }
 .gcn-f2 .gcn-act-app .gcn-btn-l { display: none; }
-.gcn-f2 .gcn-act-app { width: 40px; padding: 0; }
+.gcn-f2 .gcn-act-app { width: 36px; padding: 0; }
 .gcn-f3 .gcn-nav .gcn-l > .gcn-ic:first-child { display: none; }
 .gcn-f3 .gcn-l { padding: 0 8px; }
 .gcn-f4 .gcn-act-start .gcn-btn-l { display: none; }
-.gcn-f4 .gcn-act-start { width: 40px; padding: 0; }
+.gcn-f4 .gcn-act-start { width: 36px; padding: 0; }
 .gcn-f5 .gcn-menu { display: inline-grid; }
 .gcn-f6 .gcn-act-app { display: none; } /* last step: the app stays one tap away in the Build menu and the footer */
 .gcn-f5 .gcn-nav { display: none; }
-.gcn-f5.gcn-open .gcn-nav { display: grid; position: absolute; top: 64px; left: 0; right: 0; max-height: calc(100dvh - 64px); overflow: auto; gap: 4px; padding: 12px 16px 24px; background: var(--gcn-surface); box-shadow: var(--gcn-shadow), inset 0 1px 0 var(--gcn-line); }
+.gcn-f5.gcn-open .gcn-nav { display: grid; position: absolute; top: var(--gcn-h); left: 0; right: 0; max-height: calc(100dvh - var(--gcn-h)); overflow: auto; gap: 4px; padding: 12px 16px 24px; background: var(--gcn-surface); box-shadow: var(--gcn-shadow), inset 0 1px 0 var(--gcn-line); }
 .gcn-f5.gcn-open .gcn-l { min-height: 48px; }
 .gcn-f5 .gcn-dd-m { position: static; width: auto; opacity: 1; visibility: visible; transform: none; box-shadow: none; border: 0; padding: 0 0 8px 16px; background: transparent; display: none; }
 .gcn-f5.gcn-open .gcn-dd:focus-within .gcn-dd-m, .gcn-f5.gcn-open .gcn-dd:hover .gcn-dd-m { display: block; }
@@ -77,7 +80,7 @@
 @media (max-width: 1099px) {
   .gcn-menu { display: inline-grid; }
   .gcn-nav { display: none; }
-  .gcn-open .gcn-nav { display: grid; position: absolute; top: 64px; left: 0; right: 0; max-height: calc(100dvh - 64px); overflow: auto; gap: 4px; padding: 12px 16px 24px; background: var(--gcn-surface); box-shadow: var(--gcn-shadow), inset 0 1px 0 var(--gcn-line); }
+  .gcn-open .gcn-nav { display: grid; position: absolute; top: var(--gcn-h); left: 0; right: 0; max-height: calc(100dvh - var(--gcn-h)); overflow: auto; gap: 4px; padding: 12px 16px 24px; background: var(--gcn-surface); box-shadow: var(--gcn-shadow), inset 0 1px 0 var(--gcn-line); }
   .gcn-open .gcn-l { min-height: 48px; }
   .gcn-dd-m { position: static; width: auto; opacity: 1; visibility: visible; transform: none; box-shadow: none; border: 0; padding: 0 0 8px 16px; background: transparent; display: none; }
   .gcn-open .gcn-dd:focus-within .gcn-dd-m, .gcn-open .gcn-dd:hover .gcn-dd-m { display: block; }
@@ -85,30 +88,34 @@
   .gcn-chev { display: none; }
   .gcn-open .gcn-mslot { display: block; padding-top: 8px; margin-top: 4px; box-shadow: inset 0 1px 0 var(--gcn-line); }
 }
+@media (max-width: 767px) { .gcn-top { --gcn-h: 52px; } }
 @media (max-width: 767px) { .gcn-in { padding: 0 16px; gap: 8px; } .gcn-r { gap: 4px; } .gcn-icb, .gcn-btn { min-height: 44px; } .gcn-icb { width: 44px; height: 44px; } .gcn-act-app, .gcn-f2 .gcn-act-app, .gcn-f4 .gcn-act-start { width: 44px; } }
 @media (max-width: 419px) { .gcn-act-app { display: none; } }
 @media (max-width: 479px) { .gcn-brand span { display: none; } .gcn-brand { min-width: 44px; justify-content: center; } .gcn-act-start .gcn-btn-l { display: none; } .gcn-act-start { width: 44px; padding: 0; } }
 
 /* footer */
-.gcn-foot { background: var(--gcn-surface); box-shadow: inset 0 1px 0 var(--gcn-line); padding: 40px 0 16px; margin-top: 48px; }
-.gcn-fi { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 24px; max-width: 1440px; margin: 0 auto; padding: 0 24px; }
-.gcn-fb p { margin: 8px 0 16px; font-size: 14px; line-height: 20px; max-width: 40ch; color: var(--gcn-text-3); }
-.gcn-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.gcn-badge { display: inline-flex; align-items: center; min-height: 44px; }
-.gcn-badge img { display: block; height: 24px; width: auto; }
+.gcn-foot { background: var(--gcn-surface); box-shadow: inset 0 1px 0 var(--gcn-line); padding: 28px 0 12px; margin-top: 40px; border: 0; }
+.gcn-fi { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 16px 24px; max-width: 1440px; margin: 0 auto; padding: 0 24px; }
+.gcn-foot .gcn-brand { font-size: 14px; min-height: 32px; }
+.gcn-foot .gcn-brand img { width: 20px; height: 20px; }
+.gcn-fb p { margin: 4px 0 12px; font-size: 13px; line-height: 18px; max-width: 36ch; color: var(--gcn-text-3); }
+.gcn-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.gcn-badge { display: inline-flex; align-items: center; min-height: 32px; }
+.gcn-badge img { display: block; height: 32px; width: auto; } /* the kit badges at their own proportions: Gully Core 194:56, Gully Labs 256:88 */
 .gcn-on-light, [data-theme="light"] .gcn-on-dark { display: none !important; }
 [data-theme="light"] .gcn-on-light { display: block !important; }
-.gcn-fc h2 { margin: 0 0 8px; color: var(--gcn-text); font-size: 14px; font-weight: 700; line-height: 20px; letter-spacing: 0; }
-.gcn-fc ul { list-style: none; margin: 0; padding: 0; display: grid; }
-.gcn-fc a { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; color: var(--gcn-text-2); font-size: 14px; }
-.gcn-fc a .gcn-ic { width: 16px; height: 16px; color: var(--gcn-text-3); }
+.gcn-fc h2 { margin: 0 0 4px; color: var(--gcn-text); font-size: 13px; font-weight: 700; line-height: 20px; letter-spacing: 0; }
+.gcn-fc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; font-size: 13px; } /* gap 0: a host sheet's `footer ul { gap }` must not space the rows (dev and docs did, 42 px a row) */
+.gcn-fc li { margin: 0; padding: 0; }
+.gcn-fc a { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; color: var(--gcn-text-2); font-size: 13px; }
+.gcn-fc a .gcn-ic { width: 14px; height: 14px; color: var(--gcn-text-3); }
 .gcn-fc a:hover { color: var(--gcn-link); }
-.gcn-fl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; max-width: 1440px; margin: 24px auto 0; padding: 16px 24px 0; box-shadow: inset 0 1px 0 var(--gcn-line); font-size: 12px; color: var(--gcn-text-3); }
-.gcn-fl a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; color: var(--gcn-text-3); }
+.gcn-fl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; max-width: 1440px; margin: 16px auto 0; padding: 8px 24px 0; box-shadow: inset 0 1px 0 var(--gcn-line); font-size: 12px; color: var(--gcn-text-3); }
+.gcn-fl a { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; color: var(--gcn-text-3); }
 .gcn-fl a .gcn-ic { width: 14px; height: 14px; }
 .gcn-fl a:hover { color: var(--gcn-link); }
 .gcn-note { margin-left: auto; }
 @media (max-width: 1099px) { .gcn-fi { grid-template-columns: repeat(3, minmax(0, 1fr)); } .gcn-fb { grid-column: 1 / -1; } }
-@media (max-width: 767px) { .gcn-fi { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 16px; } .gcn-fl { padding: 16px 16px 0; } .gcn-fc a, .gcn-fl a { min-height: 44px; } .gcn-note { margin-left: 0; } }
+@media (max-width: 767px) { .gcn-fi { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 16px; } .gcn-fl { padding: 8px 16px 0; } .gcn-fc a, .gcn-fl a { min-height: 44px; } .gcn-badge, .gcn-foot .gcn-brand { min-height: 44px; } .gcn-note { margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { .gcn-dd-m { transition: none; } }
 @media print { .gcn-top, .gcn-foot { display: none; } }
