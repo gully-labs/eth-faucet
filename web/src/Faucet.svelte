@@ -6,7 +6,7 @@
   import { headerHTML, footerHTML, hydrate, setBlock } from './vendor/gc-nav/gc-nav.js';
   const GC_LOGO = '/brand/logo/gc-icon.svg';
   const GC_HEADER = headerHTML({ active: null, logo: GC_LOGO, live: true, app: true, theme: true });
-  const GC_FOOTER = footerHTML({ logo: GC_LOGO, coreBadge: '/brand/gully-core-badge/gully-core-powered-by-dark.svg', coreBadgeLight: '/brand/gully-core-badge/gully-core-powered-by-light.svg', labsBadge: '/brand/gully-labs/gully-labs-powered-by-dark.svg', labsBadgeLight: '/brand/gully-labs/powered-by-gully-labs-light-2x.png' });
+  const GC_FOOTER = footerHTML({ logo: GC_LOGO, coreBadge: '/brand/gully-core-badge/gully-core-powered-by-dark.svg', coreBadgeLight: '/brand/gully-core-badge/gully-core-powered-by-light.svg', labsBadge: '/brand/gully-labs/gully-labs-powered-by-dark.svg', labsBadgeLight: '/brand/gully-labs/gully-labs-powered-by-light.svg' });
   import { getAddress } from '@ethersproject/address';
   import GullySignIn from './GullySignIn.svelte';
   import { parseTarget, targetCheck, appName, sameAddress } from './target.js';

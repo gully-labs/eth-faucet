@@ -1,9 +1,9 @@
 // gc-nav: the Gully Chain header and footer, one model, two renderers (HTML string for static sites, React elements via
 // gc-nav-react.js), one runtime (hydrate) and one audit (auditNav) that every consumer's guard test and the live check use.
 // Isomorphic ES module, no dependencies, no inline script or style needed (CSP script-src 'self'): styles in gc-nav.css.
-import { VERSION, URLS, TOP, MENUS, ACTIONS, FOOTER } from './gc-nav-data.js';
+import { VERSION, URLS, TOP, MENUS, ACTIONS, FOOTER, NETWORKS, TESTNET_HOSTS, dataFor } from './gc-nav-data.js';
 
-export { VERSION, URLS, TOP, MENUS, ACTIONS, FOOTER };
+export { VERSION, URLS, TOP, MENUS, ACTIONS, FOOTER, NETWORKS, TESTNET_HOSTS, dataFor };
 
 // 24 px stroke icons (the hybrid landing's drawn set, sites/_shared/chain-hybrid/view.mjs P), plus chevron and x-logo
 const P = {
@@ -23,7 +23,7 @@ const P = {
   grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v5l3 2',
   lock: 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3', xlogo: 'M4 4l16 16M20 4L4 20',
 };
-const icon = (n, cls = 'gcn-ic') => ['svg', { class: cls, viewBox: '0 0 24 24', width: '18', height: '18', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.9', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false' }, ['path', { d: P[n] || P.link }]];
+const icon = (n, cls = 'gcn-ic') => ['svg', { class: cls, viewBox: '0 0 24 24', width: '16', height: '16', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.9', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false' }, ['path', { d: P[n] || P.link }]];
 
 /** other hosts open in a new tab; gullychain.xyz and its subdomains stay in the tab */
 export const isExternal = (href) => { try { const h = new URL(href).hostname; return !(h === 'gullychain.xyz' || h.endsWith('.gullychain.xyz')); } catch { return false; } };
@@ -36,9 +36,11 @@ const THEME_ICON = { dark: 'moon', light: 'sun', system: 'monitor' };
  * The header as a vnode tree: [tag, attrs, ...children]; a string child is text; ['slot'] is the surface's own actions
  * (Sign in with Gully ID, wallet); ['slot', 'menu'] is what the surface shows inside the phone menu (e.g. Sign in with
  * Gully ID when its header chip is hidden on phones). opts: active (TOP id or null), logo (src of the kit gc-icon), live (Testnet pill with the
- * latest block in [data-gcn-block]), app (show "Open the app"; false on the app itself), theme (show the theme button).
+ * latest block in [data-gcn-block]), app (show "Open the app"; false on the app itself), theme (show the theme button),
+ * network ('testnet', the default, or 'mainnet': mainnet hosts, no faucet, a Mainnet pill; see dataFor in gc-nav-data.js).
  */
-export function headerModel({ active = null, logo = '/brand/logo/gc-icon.svg', live = true, app = true, theme = true } = {}) {
+export function headerModel({ active = null, logo = '/brand/logo/gc-icon.svg', live = true, app = true, theme = true, network = 'testnet' } = {}) {
+  const { URLS, TOP, MENUS, ACTIONS, NETWORK } = dataFor(network);
   const item = (t) => {
     const cur = t.id === active ? { 'aria-current': 'page' } : {};
     if (!t.menu) return a(t.href, { class: 'gcn-l', ...cur }, icon(t.icon), t.label);
@@ -50,29 +52,36 @@ export function headerModel({ active = null, logo = '/brand/logo/gc-icon.svg', l
   const acts = ACTIONS.filter((x) => x.id !== 'app' || app).map((x) => a(x.href, { class: `gcn-btn gcn-act-${x.id}${x.primary ? ' gcn-pri' : ''}` }, icon(x.icon), ['span', { class: 'gcn-btn-l' }, x.label]));
   return ['header', { class: 'gcn-top', 'data-gc-nav': 'header', 'data-gcn-version': VERSION },
     ['div', { class: 'gcn-in' },
-      ['a', { class: 'gcn-brand', href: URLS.home, 'aria-label': 'Gully Chain home' }, ['img', { src: logo, width: '28', height: '28', alt: '' }], ['span', {}, 'Gully Chain']],
+      ['a', { class: 'gcn-brand', href: URLS.home, 'aria-label': 'Gully Chain home' }, ['img', { src: logo, width: '24', height: '24', alt: '' }], ['span', {}, 'Gully Chain']],
       ['nav', { class: 'gcn-nav', id: 'gcn-nav', 'aria-label': 'Gully Chain' }, ...TOP.map(item), ['slot', 'menu']],
       ['div', { class: 'gcn-r' },
-        ...(live ? [['span', { class: 'gcn-net' }, ['span', { class: 'gcn-dot', 'aria-hidden': 'true' }], 'Testnet ', ['b', { 'data-gcn-block': '' }, '–']]] : []),
+        ...(live ? [['span', { class: 'gcn-net' }, ['span', { class: 'gcn-dot', 'aria-hidden': 'true' }], `${NETWORK.pill} `, ['b', { 'data-gcn-block': '' }, '–']]] : []),
         ...acts,
         ['slot'],
         ...(theme ? [['button', { class: 'gcn-icb gcn-theme', type: 'button', 'data-gcn-theme': '', 'aria-label': 'Theme: Dark. Switch to Light', title: 'Theme: Dark' }, icon('moon'), icon('sun'), icon('monitor')]] : []),
         ['button', { class: 'gcn-icb gcn-menu', type: 'button', 'data-gcn-menu': '', 'aria-controls': 'gcn-nav', 'aria-expanded': 'false', 'aria-label': 'Menu' }, icon('menu')]]]];
 }
 
-/** opts: logo, labsBadge / labsBadgeLight (kit Powered by Gully Labs badge for each theme), coreBadge / coreBadgeLight (kit Powered by Gully Core) */
-export function footerModel({ logo = '/brand/logo/gc-icon.svg', labsBadge = '/brand/gully-labs-badge/powered-by-gully-labs-dark-2x.png', labsBadgeLight = '/brand/gully-labs-badge/powered-by-gully-labs-light-2x.png', coreBadge = '/brand/gully-core-badge/gully-core-powered-by-dark.svg', coreBadgeLight = '/brand/gully-core-badge/gully-core-powered-by-light-2x.png' } = {}) {
+/** opts: logo, labsBadge / labsBadgeLight (the Gully Labs kit badges powered-by-dark.svg / powered-by-light.svg, byte-identical:
+ *  sha256 in LABS_BADGE_SHA256, pinned by the kit test and by every consumer; never the retired flask badge), coreBadge / coreBadgeLight (kit Powered by Gully Core), network */
+/** The only Powered by Gully Labs files a Gully Chain footer may show (Gully Labs kit, owner 2026-11-06), by theme. */
+export const LABS_BADGE_SHA256 = { dark: '25b50f55dea2a2fc1573af73b12daf84c490af07c2f7c4e7bf51d9abe21dd862', light: '64d7854d8dd030cca39397c7d4e04f0d938465df7d6e57905c42e4f329aa0202' };
+/** Retired Gully Labs badges (the flask look). A surface that still serves one of these fails its guard test. */
+export const RETIRED_LABS_BADGE_SHA256 = ['15cee9a5612d6065ddf0feea5f5373e86dca68dbf1376b72364f6b201c8672dd', 'ee5ace0ca0c6eeb84c4f0d4a2930a3a08e4f69a56bfce5200df7eab4ab6e40bd'];
+
+export function footerModel({ network = 'testnet', logo = '/brand/logo/gc-icon.svg', labsBadge = '/brand/gully-labs-badge/powered-by-dark.svg', labsBadgeLight = '/brand/gully-labs-badge/powered-by-light.svg', coreBadge = '/brand/gully-core-badge/gully-core-powered-by-dark.svg', coreBadgeLight = '/brand/gully-core-badge/gully-core-powered-by-light-2x.png' } = {}) {
+  const { URLS, FOOTER } = dataFor(network);
   const col = (c) => ['div', { class: 'gcn-fc' }, ['h2', {}, c.title], ['ul', {}, ...c.links.map((l) => ['li', {}, a(l.href, {}, icon(l.icon), l.label)])]];
   return ['footer', { class: 'gcn-foot', 'data-gc-nav': 'footer', 'data-gcn-version': VERSION },
     ['div', { class: 'gcn-fi' },
       ['div', { class: 'gcn-fb' },
-        ['a', { class: 'gcn-brand', href: URLS.home, 'aria-label': 'Gully Chain home' }, ['img', { src: logo, width: '28', height: '28', alt: '' }], ['span', {}, 'Gully Chain']],
+        ['a', { class: 'gcn-brand', href: URLS.home, 'aria-label': 'Gully Chain home' }, ['img', { src: logo, width: '24', height: '24', alt: '' }], ['span', {}, 'Gully Chain']],
         ['p', {}, FOOTER.blurb],
         ['div', { class: 'gcn-badges' },
-          ['a', { class: 'gcn-badge', href: 'https://gullychain.xyz/gully-core/', 'aria-label': 'Powered by Gully Core' }, ['img', { class: 'gcn-on-dark', src: coreBadge, width: '83', height: '24', alt: 'Powered by Gully Core' }], ['img', { class: 'gcn-on-light', src: coreBadgeLight, width: '83', height: '24', alt: '' }]],
-          a('https://gullylabs.xyz/', { class: 'gcn-badge', 'aria-label': 'Powered by Gully Labs (opens in a new tab)' }, ['img', { class: 'gcn-on-dark', src: labsBadge, width: '95', height: '24', alt: 'Powered by Gully Labs' }], ['img', { class: 'gcn-on-light', src: labsBadgeLight, width: '95', height: '24', alt: '' }])]],
+          ['a', { class: 'gcn-badge', href: 'https://gullychain.xyz/gully-core/', 'aria-label': 'Powered by Gully Core' }, ['img', { class: 'gcn-on-dark', src: coreBadge, width: '111', height: '32', alt: 'Powered by Gully Core' }], ['img', { class: 'gcn-on-light', src: coreBadgeLight, width: '111', height: '32', alt: '' }]],
+          a('https://gullylabs.xyz/', { class: 'gcn-badge', 'aria-label': 'Powered by Gully Labs (opens in a new tab)' }, ['img', { class: 'gcn-on-dark', src: labsBadge, width: '93', height: '32', alt: 'Powered by Gully Labs' }], ['img', { class: 'gcn-on-light', src: labsBadgeLight, width: '93', height: '32', alt: '' }])]],
       ...FOOTER.columns.map(col)],
-    ['div', { class: 'gcn-fl' }, ['span', {}, FOOTER.copy], ...FOOTER.legal.map((l) => a(l.href, {}, icon(l.icon), l.label)), ['span', { class: 'gcn-note' }, FOOTER.note]]];
+    ['div', { class: 'gcn-fl' }, ['span', {}, FOOTER.copy], ...FOOTER.legal.map((l) => a(l.href, {}, icon(l.icon), l.label)), ...(FOOTER.note ? [['span', { class: 'gcn-note' }, FOOTER.note]] : [])]];
 }
 
 // ---------------------------------------------------------------- HTML renderer
@@ -93,9 +102,24 @@ export const footerHTML = (opts = {}) => toHTML(footerModel(opts));
 const norm = (href) => { try { const u = new URL(href, URLS.home); return u.href; } catch { return href; } };
 // a site may add the standard screen-reader hint to links that open a new tab; it is not part of the label
 const linkText = (h) => h.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/\(opens in a new tab\)/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/\s+/g, ' ').trim();
-/** [{ href, text }] of every link inside the element marked data-gc-nav="<part>" in a page's HTML (first one). */
+/** The page's HTML with the content of the slot (.gcn-slot) and the menu slot (.gcn-mslot) cut out: both belong to the
+ * surface (sign-in, wallet, its own menu), so their links are never compared with the kit. Nested same-name tags count. */
+export function stripSlots(html) {
+  const open = /<(span|div)\b[^>]*\bclass="[^"]*\bgcn-m?slot\b[^"]*"[^>]*>/g;
+  let out = '', from = 0, m;
+  while ((m = open.exec(html))) {
+    const tag = m[1], re = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'g');
+    re.lastIndex = m.index + m[0].length;
+    let depth = 1, t, end = html.length;
+    while ((t = re.exec(html))) { depth += t[1] ? -1 : 1; if (!depth) { end = t.index + t[0].length; break; } }
+    out += html.slice(from, m.index + m[0].length) + `</${tag}>`;
+    from = end; open.lastIndex = end;
+  }
+  return out + html.slice(from);
+}
+/** [{ href, text }] of every link inside the element marked data-gc-nav="<part>" in a page's HTML (first one), slots excluded. */
 export function linksIn(html, part) {
-  const m = html.match(new RegExp(`<(header|footer)[^>]*data-gc-nav="${part}"[\\s\\S]*?</\\1>`));
+  const m = stripSlots(html).match(new RegExp(`<(header|footer)[^>]*data-gc-nav="${part}"[\\s\\S]*?</\\1>`));
   if (!m) return null;
   return [...m[0].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, at, inner]) => ({ href: norm((at.match(/href="([^"]*)"/) || [])[1] || ''), text: linkText(inner) || ((at.match(/aria-label="([^"]*)"/) || [])[1] || '') }));
 }
@@ -104,7 +128,7 @@ export function expectedLinks(part, opts = {}) {
   return linksIn(part === 'header' ? headerHTML(opts) : footerHTML(opts), part);
 }
 /** Problems with a page's Gully Chain header and footer: [] = same links, same order, same labels as the kit. */
-export function auditNav(html, { header = true, footer = true, app = true } = {}) {
+export function auditNav(html, { header = true, footer = true, app = true, network = 'testnet' } = {}) {
   const out = [];
   for (const [part, on] of [['header', header], ['footer', footer]]) {
     if (!on) continue;
@@ -112,26 +136,42 @@ export function auditNav(html, { header = true, footer = true, app = true } = {}
     if (!got) { out.push(`no ${part} with data-gc-nav="${part}"`); continue; }
     const ver = (html.match(new RegExp(`data-gc-nav="${part}"[^>]*data-gcn-version="([^"]+)"`)) || [])[1];
     if (ver !== VERSION) out.push(`${part}: gc-nav ${ver || '?'} on the page, kit is ${VERSION}`);
-    const want = expectedLinks(part, { app });
+    const want = expectedLinks(part, { app, network });
     const key = (l) => `${l.text} -> ${l.href}`;
     const g = got.map(key), w = want.map(key);
     for (let n = 0; n < Math.max(g.length, w.length); n++) if (g[n] !== w[n]) { out.push(`${part} link ${n + 1}: page "${g[n] || '(none)'}", kit "${w[n] || '(none)'}"`); break; }
   }
   if (/Gully ?Chain/.test(html) && /(?<![/@])GullyChain(?![A-Za-z]*\.(?:svg|png|js|json))/.test(html.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/(href|src|content)="[^"]*"/g, ''))) out.push('spells "GullyChain" (write "Gully Chain")');
   if (/id="gxb"|gully-x-banner\.js/.test(html)) out.push('carries the top X banner (social links live in the footer)');
+  if (network === 'mainnet') {
+    // a mainnet nav names no testnet host, chain id or testnet word (the surface's own slots excluded)
+    const nav = (stripSlots(html).match(/<(header|footer)[^>]*data-gc-nav="(?:header|footer)"[\s\S]*?<\/\1>/g) || []).join('');
+    for (const h of TESTNET_HOSTS) if (nav.includes(h)) out.push(`mainnet nav names the testnet host ${h}`);
+    if (/485590/.test(nav)) out.push('mainnet nav names the testnet chain id 485590');
+    if (/\btestnet\b/i.test(nav.replace(/<[^>]+>/g, ' '))) out.push('mainnet nav says "Testnet"');
+  }
   return out;
 }
 
 // ---------------------------------------------------------------- browser runtime
 const KEY = 'gullychain-theme';
 const NEXT = { dark: 'light', light: 'system', system: 'dark' };
-// the choice shown now: <html data-pref> (theme boot scripts set it, ?theme= included), else the saved one
-const readPref = () => { let p = document.documentElement.getAttribute('data-pref'); if (!p) try { p = localStorage.getItem(KEY); } catch { /* private mode */ } return p === 'light' || p === 'system' ? p : 'dark'; };
+// One choice across every *.gullychain.xyz site (1.0.6): the cookie gullychain-theme on Domain=.gullychain.xyz carries it
+// from gullychain.xyz to docs, dev, the app, the bridge and the faucet; it wins over this site's localStorage (kept as the
+// fallback for hosts outside gullychain.xyz, e.g. gullyscan.xyz, which cannot read the cookie and keep their own choice).
+const chainHost = () => { try { const h = location.hostname; return h === 'gullychain.xyz' || h.endsWith('.gullychain.xyz'); } catch { return false; } };
+/** the shared choice from the cookie, or null */
+export function readThemeCookie() { try { const m = document.cookie.match(/(?:^|;\s*)gullychain-theme=(dark|light|system)(?:;|$)/); return m ? m[1] : null; } catch { return null; } }
+function writeThemeCookie(pref) { if (chainHost()) try { document.cookie = `${KEY}=${pref}; Domain=.gullychain.xyz; Path=/; Max-Age=31536000; SameSite=Lax; Secure`; } catch { /* blocked */ } }
+// the choice shown now: <html data-pref> (theme boot scripts set it, ?theme= included), else the shared cookie, else this site's saved one
+const readPref = () => { let p = document.documentElement.getAttribute('data-pref') || readThemeCookie(); if (!p) try { p = localStorage.getItem(KEY); } catch { /* private mode */ } return p === 'light' || p === 'system' ? p : 'dark'; };
 const resolve = (p) => (p === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : p);
-/** Apply a theme choice (saved on this device, same key as every Gully Chain site). Fires 'gcn:theme' on window. */
+/** Apply a theme choice (saved on this device, same key as every Gully Chain site, and in the shared .gullychain.xyz
+ *  cookie so the other Gully Chain sites open in it). Fires 'gcn:theme' on window. */
 export function setTheme(pref) {
   const d = document.documentElement;
   try { localStorage.setItem(KEY, pref); } catch { /* private mode */ }
+  writeThemeCookie(pref);
   d.setAttribute('data-theme', resolve(pref)); d.setAttribute('data-pref', pref);
   syncThemeButtons(pref);
   window.dispatchEvent(new CustomEvent('gcn:theme', { detail: { pref, theme: resolve(pref) } }));
