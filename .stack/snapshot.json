@@ -1379,14 +1379,14 @@
     "gc-nav-data.js": "a0088bc3026f4c5f2bcd898e884e3ceb84f203ae",
     "gc-nav.js": "0dc8d900ff3bdbd846363dc8511ea7c885add01b",
     "gc-nav-react.js": "241a5d27b185fb85f4513ae28287b27e61fe59bd",
-    "gc-nav.css": "3a866d2e0a02f65b7646f6f64d2b54c3ffb5489f",
+    "gc-nav.css": "bf48335d3b890ff9a909372b2934588737818eb4",
     "package.json": "9382dd7e2ed6fbcac1700dbdda1a44828a151dc5"
    },
    "sha256": {
     "gc-nav-data.js": "2addffecc5af129b2a0d2011b5c2635388e061e6ebe71cf3748574e3cd8252f3",
     "gc-nav.js": "1061c5b79e61caf7eef604c801ea3ced36e82cd47fa520e2258f7bf90f28b0c8",
     "gc-nav-react.js": "95c32c004673d582670ce56de5df1bfbf39314e089623856e2ee8b8fb47c35ca",
-    "gc-nav.css": "932876fa4b585a3ebed8883d262d54a2d2612c3afe426738e1693d1869dafa48",
+    "gc-nav.css": "1c90a88218b7037342246408dd6e9b65f671fa47d0d6e7713a6eb96ad4d66762",
     "package.json": "2adb19faa46609a851e468182285fd31f3ba1184d286a43615199b807ee41f45"
    },
    "canonicalVersion": "1.0.7"

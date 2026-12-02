@@ -1,6 +1,6 @@
 {
   "source": "gully-labs/gully-ops",
-  "ref": "a8036f59ab1a38c466606fcc6b2beb73da583203",
+  "ref": "8fda62518001f3fc84c883fcafa5f386b7f019b8",
   "paths": {
     "src/night/tokens.css": "sites/_shared/gullychain-night/tokens.css",
     "src/night/components.css": "sites/_shared/gullychain-night/components.css",
