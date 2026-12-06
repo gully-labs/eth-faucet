@@ -61,16 +61,15 @@
 /* Fit (no sideways scroll at any width, whatever a surface puts in the slot): CSS sets the baseline per width, then the
    runtime (gc-nav.js fit) adds .gcn-f1..f5 one at a time while the row is still wider than the bar. */
 .gcn-in > * { flex: none; }
-@media (max-width: 1599px) { .gcn-net { display: none; } .gcn-act-app .gcn-btn-l { display: none; } .gcn-act-app { width: 36px; padding: 0; } }
+@media (max-width: 1599px) { .gcn-net { display: none; } }
 .gcn-f1 .gcn-net { display: none; }
-.gcn-f2 .gcn-act-app .gcn-btn-l { display: none; }
-.gcn-f2 .gcn-act-app { width: 36px; padding: 0; }
+/* 1.0.10 (owner 2026-12-06, "missing icon"): an action keeps its label or leaves the bar, never a lone unlabelled icon.
+   Both actions stay one tap away in the Build menu (Gully Chain Portal, Developer portal, Quickstart) and the footer. */
+.gcn-f2 .gcn-act-app { display: none; }
 .gcn-f3 .gcn-nav .gcn-l > .gcn-ic:first-child { display: none; }
 .gcn-f3 .gcn-l { padding: 0 8px; }
-.gcn-f4 .gcn-act-start .gcn-btn-l { display: none; }
-.gcn-f4 .gcn-act-start { width: 36px; padding: 0; }
+.gcn-f4 .gcn-act-start { display: none; }
 .gcn-f5 .gcn-menu { display: inline-grid; }
-.gcn-f6 .gcn-act-app { display: none; } /* last step: the app stays one tap away in the Build menu and the footer */
 .gcn-f5 .gcn-nav { display: none; }
 .gcn-f5.gcn-open .gcn-nav { display: grid; position: absolute; top: var(--gcn-h); left: 0; right: 0; max-height: calc(100dvh - var(--gcn-h)); overflow: auto; gap: 4px; padding: 12px 16px 24px; background: var(--gcn-surface); box-shadow: var(--gcn-shadow), inset 0 1px 0 var(--gcn-line); }
 .gcn-f5.gcn-open .gcn-l { min-height: 48px; }
@@ -89,9 +88,18 @@
   .gcn-open .gcn-mslot { display: block; padding-top: 8px; margin-top: 4px; box-shadow: inset 0 1px 0 var(--gcn-line); }
 }
 @media (max-width: 767px) { .gcn-top { --gcn-h: 52px; } }
-@media (max-width: 767px) { .gcn-in { padding: 0 16px; gap: 8px; } .gcn-r { gap: 4px; } .gcn-icb, .gcn-btn { min-height: 44px; } .gcn-icb { width: 44px; height: 44px; } .gcn-act-app, .gcn-f2 .gcn-act-app, .gcn-f4 .gcn-act-start { width: 44px; } }
-@media (max-width: 419px) { .gcn-act-app { display: none; } }
-@media (max-width: 479px) { .gcn-brand span { display: none; } .gcn-brand { min-width: 44px; justify-content: center; } .gcn-act-start .gcn-btn-l { display: none; } .gcn-act-start { width: 44px; padding: 0; } }
+@media (max-width: 767px) { .gcn-in { padding: 0 16px; gap: 8px; } .gcn-r { gap: 4px; } .gcn-icb, .gcn-btn { min-height: 44px; } .gcn-icb { width: 44px; height: 44px; } }
+@media (max-width: 479px) { .gcn-brand span { display: none; } .gcn-brand { min-width: 44px; justify-content: center; } .gcn-r > .gcn-btn { display: none; } }
+
+/* 1.0.8 compact phone bar (opt-in, `compact`; owner 2026-12-06 "bad ux" on the app at 390 px): under 768 px the bar keeps
+   the mark, the surface's slot (one primary action: Sign in or the account) and the menu button. "Start building" and "Open
+   the app" stay one tap away in the Build menu; the theme is a labelled row in the menu sheet. Links unchanged. */
+.gcn-mtheme { display: none; }
+@media (max-width: 767px) {
+  [data-gcn-compact] .gcn-r > .gcn-btn, [data-gcn-compact] .gcn-r > .gcn-theme, [data-gcn-compact] .gcn-r > .gcn-net { display: none; }
+  [data-gcn-compact].gcn-open .gcn-mtheme { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 48px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--gcn-text-2); font: inherit; font-size: 14px; font-weight: 550; text-align: left; cursor: pointer; }
+  [data-gcn-compact].gcn-open .gcn-mtheme:hover { background: var(--gcn-raised); color: var(--gcn-text); }
+}
 
 /* footer */
 .gcn-foot { background: var(--gcn-surface); box-shadow: inset 0 1px 0 var(--gcn-line); padding: 28px 0 12px; margin-top: 40px; border: 0; }

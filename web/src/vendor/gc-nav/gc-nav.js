@@ -37,9 +37,13 @@ const THEME_ICON = { dark: 'moon', light: 'sun', system: 'monitor' };
  * (Sign in with Gully ID, wallet); ['slot', 'menu'] is what the surface shows inside the phone menu (e.g. Sign in with
  * Gully ID when its header chip is hidden on phones). opts: active (TOP id or null), logo (src of the kit gc-icon), live (Testnet pill with the
  * latest block in [data-gcn-block]), app (show "Open the app"; false on the app itself), theme (show the theme button),
- * network ('testnet', the default, or 'mainnet': mainnet hosts, no faucet, a Mainnet pill; see dataFor in gc-nav-data.js).
+ * network ('testnet', the default, or 'mainnet': mainnet hosts, no faucet, a Mainnet pill; see dataFor in gc-nav-data.js),
+ * compact (1.0.8, opt-in: on phones under 768 px the bar keeps only the mark, the surface's slot and the menu button; the
+ * header actions stay one tap away in the Build menu and the theme moves into the menu sheet as a labelled row),
+ * start (1.0.9: show "Start building"; false on a surface for users, such as the app, where the fit step would leave it as
+ * a lone unlabelled icon; the developer portal stays in the Build menu and the footer).
  */
-export function headerModel({ active = null, logo = '/brand/logo/gc-icon.svg', live = true, app = true, theme = true, network = 'testnet' } = {}) {
+export function headerModel({ active = null, logo = '/brand/logo/gc-icon.svg', live = true, app = true, theme = true, network = 'testnet', compact = false, start = true } = {}) {
   const { URLS, TOP, MENUS, ACTIONS, NETWORK } = dataFor(network);
   const item = (t) => {
     const cur = t.id === active ? { 'aria-current': 'page' } : {};
@@ -49,11 +53,12 @@ export function headerModel({ active = null, logo = '/brand/logo/gc-icon.svg', l
       ['div', { class: 'gcn-dd-m', role: 'group', 'aria-label': t.label },
         ['ul', {}, ...MENUS[t.menu].map((m) => ['li', {}, a(m.href, { class: 'gcn-mi' }, ['span', { class: 'gcn-mi-i' }, icon(m.icon)], ['span', { class: 'gcn-mi-x' }, ['b', {}, m.label], ['span', {}, m.desc]])])]]];
   };
-  const acts = ACTIONS.filter((x) => x.id !== 'app' || app).map((x) => a(x.href, { class: `gcn-btn gcn-act-${x.id}${x.primary ? ' gcn-pri' : ''}` }, icon(x.icon), ['span', { class: 'gcn-btn-l' }, x.label]));
-  return ['header', { class: 'gcn-top', 'data-gc-nav': 'header', 'data-gcn-version': VERSION },
+  const acts = ACTIONS.filter((x) => (x.id !== 'app' || app) && (x.id !== 'start' || start)).map((x) => a(x.href, { class: `gcn-btn gcn-act-${x.id}${x.primary ? ' gcn-pri' : ''}` }, icon(x.icon), ['span', { class: 'gcn-btn-l' }, x.label]));
+  const mtheme = compact && theme ? [['button', { class: 'gcn-theme gcn-mtheme', type: 'button', 'data-gcn-theme': '', 'aria-label': 'Theme: Dark. Switch to Light', title: 'Theme: Dark' }, icon('moon'), icon('sun'), icon('monitor'), ['span', { 'data-gcn-theme-l': '' }, 'Theme: Dark']]] : [];
+  return ['header', { class: 'gcn-top', 'data-gc-nav': 'header', 'data-gcn-version': VERSION, ...(compact ? { 'data-gcn-compact': '' } : {}) },
     ['div', { class: 'gcn-in' },
       ['a', { class: 'gcn-brand', href: URLS.home, 'aria-label': 'Gully Chain home' }, ['img', { src: logo, width: '24', height: '24', alt: '' }], ['span', {}, 'Gully Chain']],
-      ['nav', { class: 'gcn-nav', id: 'gcn-nav', 'aria-label': 'Gully Chain' }, ...TOP.map(item), ['slot', 'menu']],
+      ['nav', { class: 'gcn-nav', id: 'gcn-nav', 'aria-label': 'Gully Chain' }, ...TOP.map(item), ...mtheme, ['slot', 'menu']],
       ['div', { class: 'gcn-r' },
         ...(live ? [['span', { class: 'gcn-net' }, ['span', { class: 'gcn-dot', 'aria-hidden': 'true' }], `${NETWORK.pill} `, ['b', { 'data-gcn-block': '' }, '–']]] : []),
         ...acts,
@@ -128,7 +133,7 @@ export function expectedLinks(part, opts = {}) {
   return linksIn(part === 'header' ? headerHTML(opts) : footerHTML(opts), part);
 }
 /** Problems with a page's Gully Chain header and footer: [] = same links, same order, same labels as the kit. */
-export function auditNav(html, { header = true, footer = true, app = true, network = 'testnet' } = {}) {
+export function auditNav(html, { header = true, footer = true, app = true, start = true, network = 'testnet' } = {}) {
   const out = [];
   for (const [part, on] of [['header', header], ['footer', footer]]) {
     if (!on) continue;
@@ -136,7 +141,7 @@ export function auditNav(html, { header = true, footer = true, app = true, netwo
     if (!got) { out.push(`no ${part} with data-gc-nav="${part}"`); continue; }
     const ver = (html.match(new RegExp(`data-gc-nav="${part}"[^>]*data-gcn-version="([^"]+)"`)) || [])[1];
     if (ver !== VERSION) out.push(`${part}: gc-nav ${ver || '?'} on the page, kit is ${VERSION}`);
-    const want = expectedLinks(part, { app, network });
+    const want = expectedLinks(part, { app, start, network });
     const key = (l) => `${l.text} -> ${l.href}`;
     const g = got.map(key), w = want.map(key);
     for (let n = 0; n < Math.max(g.length, w.length); n++) if (g[n] !== w[n]) { out.push(`${part} link ${n + 1}: page "${g[n] || '(none)'}", kit "${w[n] || '(none)'}"`); break; }
@@ -181,6 +186,7 @@ function syncThemeButtons(pref) {
     b.setAttribute('data-pref', pref);
     b.setAttribute('aria-label', `Theme: ${THEME_LABEL[pref]}. Switch to ${THEME_LABEL[NEXT[pref]]}`);
     b.title = `Theme: ${THEME_LABEL[pref]}`;
+    const l = b.querySelector('[data-gcn-theme-l]'); if (l) l.textContent = `Theme: ${THEME_LABEL[pref]}`;
   }
 }
 /** Wire menus, the theme button and Esc. Idempotent; returns a cleanup function. */
@@ -188,23 +194,23 @@ export function hydrate(root = document) {
   const top = root.querySelector?.('[data-gc-nav="header"]') || (root.matches?.('[data-gc-nav="header"]') ? root : null);
   if (!top || top.__gcn) return () => {};
   top.__gcn = true;
-  const nav = top.querySelector('.gcn-nav'), btn = top.querySelector('[data-gcn-menu]'), th = top.querySelector('[data-gcn-theme]');
+  const nav = top.querySelector('.gcn-nav'), btn = top.querySelector('[data-gcn-menu]'), ths = [...top.querySelectorAll('[data-gcn-theme]')];
   const setOpen = (o) => { top.classList.toggle('gcn-open', o); btn?.setAttribute('aria-expanded', String(o)); btn?.setAttribute('aria-label', o ? 'Close menu' : 'Menu'); };
   const onMenu = () => setOpen(!top.classList.contains('gcn-open'));
   const onKey = (e) => { if (e.key === 'Escape') { setOpen(false); if (document.activeElement && top.contains(document.activeElement)) document.activeElement.blur?.(); } };
   const onNav = (e) => { if (e.target.closest?.('a')) setOpen(false); };
   const onTheme = () => setTheme(NEXT[readPref()]);
   const mq = window.matchMedia?.('(prefers-color-scheme: light)'); const onMq = () => { if (readPref() === 'system') setTheme('system'); };
-  btn?.addEventListener('click', onMenu); nav?.addEventListener('click', onNav); th?.addEventListener('click', onTheme);
+  btn?.addEventListener('click', onMenu); nav?.addEventListener('click', onNav); for (const th of ths) th.addEventListener('click', onTheme);
   document.addEventListener('keydown', onKey); mq?.addEventListener?.('change', onMq);
   syncThemeButtons(readPref());
   const refit = () => fit(top);
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(refit) : null;
   ro?.observe(top); const slot = top.querySelector('.gcn-r'); if (slot) ro?.observe(slot);
   window.addEventListener('resize', refit); refit();
-  return () => { top.__gcn = false; ro?.disconnect(); window.removeEventListener('resize', refit); btn?.removeEventListener('click', onMenu); nav?.removeEventListener('click', onNav); th?.removeEventListener('click', onTheme); document.removeEventListener('keydown', onKey); mq?.removeEventListener?.('change', onMq); };
+  return () => { top.__gcn = false; ro?.disconnect(); window.removeEventListener('resize', refit); btn?.removeEventListener('click', onMenu); nav?.removeEventListener('click', onNav); for (const th of ths) th.removeEventListener('click', onTheme); document.removeEventListener('keydown', onKey); mq?.removeEventListener?.('change', onMq); };
 }
-const FIT = ['gcn-f1', 'gcn-f2', 'gcn-f3', 'gcn-f4', 'gcn-f5', 'gcn-f6'];
+const FIT = ['gcn-f1', 'gcn-f2', 'gcn-f3', 'gcn-f4', 'gcn-f5'];
 /** Drop the least important header parts one step at a time until the row fits its bar (no sideways scroll at any width,
  *  whatever the surface puts in the slot). Called by hydrate on resize and when the slot changes size. */
 export function fit(top) {
