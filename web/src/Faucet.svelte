@@ -5,7 +5,7 @@
   // item is active; the theme button gives Light / Dark / System (gc-theme, key gullychain-theme, Dark default); the Testnet pill shows the latest block.
   import { headerHTML, footerHTML, hydrate, setBlock } from './vendor/gc-nav/gc-nav.js';
   const GC_LOGO = '/brand/logo/gc-icon.svg';
-  const GC_HEADER = headerHTML({ active: null, logo: GC_LOGO, live: true, app: true, theme: true, compact: true });
+  const GC_HEADER = headerHTML({ active: null, logo: GC_LOGO, live: true, app: true, theme: true, compact: true, keep: 'app' });
   const GC_FOOTER = footerHTML({ logo: GC_LOGO, coreBadge: '/brand/gully-core-badge/gully-core-powered-by-dark.svg', coreBadgeLight: '/brand/gully-core-badge/gully-core-powered-by-light.svg', labsBadge: '/brand/gully-labs/gully-labs-powered-by-dark.svg', labsBadgeLight: '/brand/gully-labs/gully-labs-powered-by-light.svg' });
   import { getAddress } from '@ethersproject/address';
   import GullySignIn from './GullySignIn.svelte';

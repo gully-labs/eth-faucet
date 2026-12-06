@@ -41,9 +41,11 @@ const THEME_ICON = { dark: 'moon', light: 'sun', system: 'monitor' };
  * compact (1.0.8, opt-in: on phones under 768 px the bar keeps only the mark, the surface's slot and the menu button; the
  * header actions stay one tap away in the Build menu and the theme moves into the menu sheet as a labelled row),
  * start (1.0.9: show "Start building"; false on a surface for users, such as the app, where the fit step would leave it as
- * a lone unlabelled icon; the developer portal stays in the Build menu and the footer).
+ * a lone unlabelled icon; the developer portal stays in the Build menu and the footer),
+ * keep (1.0.10, with compact: 'app' or 'start' = the ONE header action a surface with no slot of its own keeps, labelled,
+ * in its phone bar: the landing keeps "Open the app", the developer portal "Start building").
  */
-export function headerModel({ active = null, logo = '/brand/logo/gc-icon.svg', live = true, app = true, theme = true, network = 'testnet', compact = false, start = true } = {}) {
+export function headerModel({ active = null, logo = '/brand/logo/gc-icon.svg', live = true, app = true, theme = true, network = 'testnet', compact = false, start = true, keep = null } = {}) {
   const { URLS, TOP, MENUS, ACTIONS, NETWORK } = dataFor(network);
   const item = (t) => {
     const cur = t.id === active ? { 'aria-current': 'page' } : {};
@@ -55,7 +57,7 @@ export function headerModel({ active = null, logo = '/brand/logo/gc-icon.svg', l
   };
   const acts = ACTIONS.filter((x) => (x.id !== 'app' || app) && (x.id !== 'start' || start)).map((x) => a(x.href, { class: `gcn-btn gcn-act-${x.id}${x.primary ? ' gcn-pri' : ''}` }, icon(x.icon), ['span', { class: 'gcn-btn-l' }, x.label]));
   const mtheme = compact && theme ? [['button', { class: 'gcn-theme gcn-mtheme', type: 'button', 'data-gcn-theme': '', 'aria-label': 'Theme: Dark. Switch to Light', title: 'Theme: Dark' }, icon('moon'), icon('sun'), icon('monitor'), ['span', { 'data-gcn-theme-l': '' }, 'Theme: Dark']]] : [];
-  return ['header', { class: 'gcn-top', 'data-gc-nav': 'header', 'data-gcn-version': VERSION, ...(compact ? { 'data-gcn-compact': '' } : {}) },
+  return ['header', { class: 'gcn-top', 'data-gc-nav': 'header', 'data-gcn-version': VERSION, ...(compact ? { 'data-gcn-compact': '' } : {}), ...(compact && (keep === 'app' || keep === 'start') ? { 'data-gcn-keep': keep } : {}) },
     ['div', { class: 'gcn-in' },
       ['a', { class: 'gcn-brand', href: URLS.home, 'aria-label': 'Gully Chain home' }, ['img', { src: logo, width: '24', height: '24', alt: '' }], ['span', {}, 'Gully Chain']],
       ['nav', { class: 'gcn-nav', id: 'gcn-nav', 'aria-label': 'Gully Chain' }, ...TOP.map(item), ...mtheme, ['slot', 'menu']],

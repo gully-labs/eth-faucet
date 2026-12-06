@@ -14,7 +14,7 @@ test('the source renders the kit, not its own header, footer, switcher or X bar'
   assert.match(src, /\{@html GC_HEADER\}/);
   // gc-nav 1.0.8 compact phone bar (owner 2026-12-06): on phones the bar keeps the mark and the menu; the theme and the
   // builder links sit in the menu sheet
-  assert.match(src, /GC_HEADER = headerHTML\(\{[^}]*compact: true/);
+  assert.match(src, /GC_HEADER = headerHTML\(\{[^}]*compact: true, keep: 'app'/);
   assert.match(src, /\{@html GC_FOOTER\}/);
   assert.doesNotMatch(src, /<gc-switcher [a-z]|<header class="nav"|<footer>\n/);
   assert.doesNotMatch(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), /gully-x-banner\.js|gc-switcher\.js/);
@@ -61,7 +61,7 @@ test('no retired Gully Labs badge (the flask look) in any served folder, by hash
   }
 });
 test('the header and footer as the faucet renders them pass the kit audit at 1.0.10 (compact bar, 32 px badges)', () => {
-  const header = headerHTML({ active: null, logo: '/brand/logo/gc-icon.svg', live: true, app: true, theme: true, compact: true });
+  const header = headerHTML({ active: null, logo: '/brand/logo/gc-icon.svg', live: true, app: true, theme: true, compact: true, keep: 'app' });
   const footer = footerHTML({ logo: '/brand/logo/gc-icon.svg', ...FOOTER_OPTS() });
   assert.deepEqual(auditNav(header + footer), []);
   assert.match(header, /data-gcn-version="1\.0\.10"/);
@@ -72,12 +72,14 @@ test('the header and footer as the faucet renders them pass the kit audit at 1.0
   assert.doesNotMatch(footer, /\.png/);
 });
 
-test('compact phone bar: the header carries data-gcn-compact and the theme row of the menu sheet; no lone action icon rule', () => {
-  const header = headerHTML({ active: null, logo: '/brand/logo/gc-icon.svg', live: true, app: true, theme: true, compact: true });
+test('compact phone bar: the header carries data-gcn-compact, keeps Open the app and has the theme row of the menu sheet; no lone action icon rule', () => {
+  const header = headerHTML({ active: null, logo: '/brand/logo/gc-icon.svg', live: true, app: true, theme: true, compact: true, keep: 'app' });
   assert.match(header, /<header[^>]*data-gcn-compact/);
   assert.match(header, /gcn-mtheme/);
+  // the faucet header has no slot of its own, so its phone bar keeps ONE labelled action: Open the app
+  assert.match(header, /<header[^>]*data-gcn-keep="app"/);
   const css = readFileSync(join(WEB, 'src/vendor/gc-nav/gc-nav.css'), 'utf8');
   assert.doesNotMatch(css, /gcn-btn-l \{ display: none/, 'an action keeps its label or leaves the bar (gc-nav 1.0.10)');
   const dist = new URL('../dist/index.html', import.meta.url);
-  if (existsSync(dist)) assert.match(readFileSync(dist, 'utf8'), /<header[^>]*data-gcn-compact/);
+  if (existsSync(dist)) assert.match(readFileSync(dist, 'utf8'), /<header[^>]*data-gcn-compact[^>]*data-gcn-keep="app"/);
 });
