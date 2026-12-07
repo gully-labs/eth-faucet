@@ -60,11 +60,11 @@ test('no retired Gully Labs badge (the flask look) in any served folder, by hash
     assert.doesNotMatch(readFileSync(join(WEB, f), 'utf8'), /powered-by-gully-labs-/, `${f} still names the retired badge`);
   }
 });
-test('the header and footer as the faucet renders them pass the kit audit at 1.0.10 (compact bar, 32 px badges)', () => {
+test('the header and footer as the faucet renders them pass the kit audit at 1.0.11 (compact bar, 32 px badges)', () => {
   const header = headerHTML({ active: null, logo: '/brand/logo/gc-icon.svg', live: true, app: true, theme: true, compact: true, keep: 'app' });
   const footer = footerHTML({ logo: '/brand/logo/gc-icon.svg', ...FOOTER_OPTS() });
   assert.deepEqual(auditNav(header + footer), []);
-  assert.match(header, /data-gcn-version="1\.0\.10"/);
+  assert.match(header, /data-gcn-version="1\.0\.11"/);
   assert.match(header, /<img[^>]*width="24" height="24"/, '24 px mark');
   assert.match(footer, /gully-labs-powered-by-dark\.svg/);
   assert.match(footer, /gully-labs-powered-by-light\.svg/);

@@ -218,8 +218,24 @@ const FIT = ['gcn-f1', 'gcn-f2', 'gcn-f3', 'gcn-f4', 'gcn-f5'];
 export function fit(top) {
   const row = top.querySelector('.gcn-in'); if (!row) return;
   top.classList.remove(...FIT);
-  const over = () => row.scrollWidth > row.clientWidth + 1; // every item is flex: none, so a row that does not fit overflows
+  // every item is flex: none, so a row that does not fit overflows. scrollWidth is a whole number, so it also reads the drawn
+  // boxes (1.0.11): a row 1.4 px too wide passed "scrollWidth <= clientWidth + 1" and the page scrolled sideways by 1 px.
+  const over = () => row.scrollWidth > row.clientWidth + 1 || overEdge(row);
   for (const c of FIT) { if (!over()) break; top.classList.add(c); }
+}
+
+/** True when an in-flow part of the row (or of its right group) is drawn more than half a pixel past the row's right edge. */
+export function overEdge(row) {
+  const edge = row.getBoundingClientRect().right + 0.5;
+  const parts = [...row.children, ...(row.querySelector('.gcn-r')?.children || [])];
+  for (const e of parts) {
+    const b = e.getBoundingClientRect();
+    if (!b.width) continue;
+    const pos = typeof getComputedStyle === 'function' ? getComputedStyle(e).position : 'static';
+    if (pos === 'fixed' || pos === 'absolute') continue;
+    if (b.right > edge) return true;
+  }
+  return false;
 }
 
 /** Show the latest Gully Chain block in the Testnet pill. */
