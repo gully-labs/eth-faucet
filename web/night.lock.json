@@ -13,7 +13,9 @@
     "src/vendor/gc-theme/boot.js": "sites/_shared/gc-theme/boot.js",
     "public/assets/gc-theme/boot.js": "sites/_shared/gc-theme/boot.js",
     "public/brand/gully-core-badge/gully-core-powered-by-light.svg": "sites/_shared/brand/kit-v4/badges/gully-core/gully-core-powered-by-light.svg",
-    "public/brand/gully-labs/gully-labs-powered-by-light.svg": "sites/_shared/landing/brand/gully-labs-badge/powered-by-light.svg"
+    "public/brand/gully-labs/gully-labs-powered-by-light.svg": "sites/_shared/landing/brand/gully-labs-badge/powered-by-light.svg",
+    "public/brand/social/x-white.png": "sites/_shared/signin-icons/x-white.png",
+    "public/brand/social/x-black.png": "sites/_shared/signin-icons/x-black.png"
   },
   "files": {
     "src/night/tokens.css": "9cca4dec456bff829afb50ba698a0d8f1ee16f68493464ac3cea94eaca68dab2",
@@ -27,6 +29,8 @@
     "src/vendor/gc-theme/boot.js": "c5046047905c1a3db90c56e57be9d74f8fd6d5e016687e9f3658735b8eae5d50",
     "public/assets/gc-theme/boot.js": "c5046047905c1a3db90c56e57be9d74f8fd6d5e016687e9f3658735b8eae5d50",
     "public/brand/gully-core-badge/gully-core-powered-by-light.svg": "4feb3c095b447391cf33e802af306326e099dab58212ddcf9a69c7825d4bea30",
-    "public/brand/gully-labs/gully-labs-powered-by-light.svg": "64d7854d8dd030cca39397c7d4e04f0d938465df7d6e57905c42e4f329aa0202"
+    "public/brand/gully-labs/gully-labs-powered-by-light.svg": "64d7854d8dd030cca39397c7d4e04f0d938465df7d6e57905c42e4f329aa0202",
+    "public/brand/social/x-white.png": "e6ded464fddabf4dca2e4249e04558bef8e8681477022520db03259139d52a0e",
+    "public/brand/social/x-black.png": "bd95568509bfd8ce86c70cbee7a9b6059ed6833fcc5d02862252816c341ffde1"
   }
 }

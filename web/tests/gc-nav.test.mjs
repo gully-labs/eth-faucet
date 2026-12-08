@@ -26,7 +26,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { headerHTML, footerHTML, LABS_BADGE_SHA256, RETIRED_LABS_BADGE_SHA256 } from '../src/vendor/gc-nav/gc-nav.js';
+import { headerHTML, footerHTML, LABS_BADGE_SHA256, RETIRED_LABS_BADGE_SHA256, X_MARK_SHA256 } from '../src/vendor/gc-nav/gc-nav.js';
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const sha = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
@@ -60,16 +60,18 @@ test('no retired Gully Labs badge (the flask look) in any served folder, by hash
     assert.doesNotMatch(readFileSync(join(WEB, f), 'utf8'), /powered-by-gully-labs-/, `${f} still names the retired badge`);
   }
 });
-test('the header and footer as the faucet renders them pass the kit audit at 1.0.11 (compact bar, 32 px badges)', () => {
+test('the header and footer as the faucet renders them pass the kit audit at 1.0.12 (compact bar, 32 px badges, X = @Gully_Chain)', () => {
   const header = headerHTML({ active: null, logo: '/brand/logo/gc-icon.svg', live: true, app: true, theme: true, compact: true, keep: 'app' });
   const footer = footerHTML({ logo: '/brand/logo/gc-icon.svg', ...FOOTER_OPTS() });
   assert.deepEqual(auditNav(header + footer), []);
-  assert.match(header, /data-gcn-version="1\.0\.11"/);
+  assert.match(header, /data-gcn-version="1\.0\.12"/);
   assert.match(header, /<img[^>]*width="24" height="24"/, '24 px mark');
   assert.match(footer, /gully-labs-powered-by-dark\.svg/);
   assert.match(footer, /gully-labs-powered-by-light\.svg/);
   assert.match(footer, /height="32"/);
-  assert.doesNotMatch(footer, /\.png/);
+  assert.doesNotMatch(footer, /powered-by[^"]*\.png/); // the kit badges are SVGs; the only PNGs are X's official mark (1.0.12)
+  assert.match(footer, /href="https:\/\/x\.com\/Gully_Chain"/);
+  for (const [n, s] of [['x-white.png', X_MARK_SHA256.dark], ['x-black.png', X_MARK_SHA256.light]]) { assert.match(footer, new RegExp(`src="/brand/social/${n}"`)); assert.equal(sha(join(WEB, 'public/brand/social', n)), s, n); }
 });
 
 test('compact phone bar: the header carries data-gcn-compact, keeps Open the app and has the theme row of the menu sheet; no lone action icon rule', () => {

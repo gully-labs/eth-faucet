@@ -30,6 +30,9 @@ export const FILES = [
   ['sites/_shared/gc-theme/boot.js', 'public/assets/gc-theme/boot.js'],
   ['sites/_shared/brand/kit-v4/badges/gully-core/gully-core-powered-by-light.svg', 'public/brand/gully-core-badge/gully-core-powered-by-light.svg'],
   ['sites/_shared/landing/brand/gully-labs-badge/powered-by-light.svg', 'public/brand/gully-labs/gully-labs-powered-by-light.svg'],
+  // gc-nav 1.0.12: X's official mark (signin-icons kit) for X (@Gully_Chain) in the Community menu + footer, at gc-nav's default paths
+  ['sites/_shared/signin-icons/x-white.png', 'public/brand/social/x-white.png'],
+  ['sites/_shared/signin-icons/x-black.png', 'public/brand/social/x-black.png'],
 ];
 const sha = (buf) => createHash('sha256').update(buf).digest('hex');
 

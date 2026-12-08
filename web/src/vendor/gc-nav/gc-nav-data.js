@@ -6,7 +6,7 @@
 // Gully Chain products (Sign in with Gully ID and the app entry are features); "Gully Chain" is two words; the header action
 // "Start building" goes to the developer portal quickstart (gc-chrome.json); social links live in the footer (no top X bar).
 // Community items = sites/_shared/community.json (the official channel list), same order.
-export const VERSION = '1.0.11';
+export const VERSION = '1.0.12';
 
 export const URLS = {
   home: 'https://gullychain.xyz/',
@@ -56,7 +56,7 @@ export const MENUS = {
     { label: 'Gully Quest Bot', href: 'https://t.me/GullyQuestBot', icon: 'star', desc: 'Track and claim quests' },
     { label: 'Gully Buy Bot', href: 'https://t.me/GullyBuyBot', icon: 'bolt', desc: 'Buys of your token in your group' },
     { label: 'Discord', href: 'https://discord.com/invite/tY2ErsNNBp', icon: 'users', desc: 'Chat with the team and builders' },
-    { label: 'X (@Gully_Labs)', href: 'https://x.com/Gully_Labs', icon: 'xlogo', desc: 'Launches and live updates' },
+    { label: 'X (@Gully_Chain)', href: 'https://x.com/Gully_Chain', icon: 'xmark', desc: 'Gully Chain on X: launches and live updates' },
   ],
 };
 
@@ -97,7 +97,7 @@ export const FOOTER = {
       { label: 'Gully Chain News', href: 'https://t.me/GullyChain', icon: 'chat' },
       { label: 'Deploys', href: 'https://t.me/GullyChainDeploys', icon: 'bolt' },
       { label: 'Discord', href: 'https://discord.com/invite/tY2ErsNNBp', icon: 'users' },
-      { label: 'X (@Gully_Labs)', href: 'https://x.com/Gully_Labs', icon: 'xlogo' },
+      { label: 'X (@Gully_Chain)', href: 'https://x.com/Gully_Chain', icon: 'xmark' },
       { label: 'Press', href: 'https://gullychain.xyz/press/', icon: 'star' },
     ] },
   ],

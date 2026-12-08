@@ -17,6 +17,11 @@
 .gcn-top *, .gcn-foot * { box-sizing: border-box; }
 .gcn-top a, .gcn-foot a { text-decoration: none; }
 .gcn-ic { width: 16px; height: 16px; flex: none; }
+/* 1.0.12: X's official mark (signin-icons kit PNGs): white on dark, black on light */
+.gcn-xm { display: inline-grid; place-items: center; }
+.gcn-xm img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.gcn-xm .gcn-xm-l, [data-theme="light"] .gcn-xm .gcn-xm-d { display: none; }
+[data-theme="light"] .gcn-xm .gcn-xm-l { display: block; }
 .gcn-top { --gcn-h: 56px; }
 .gcn-top :focus-visible, .gcn-foot :focus-visible { outline: 2px solid var(--gcn-link); outline-offset: 2px; border-radius: 8px; }
 

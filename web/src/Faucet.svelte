@@ -66,7 +66,7 @@
     { name: 'Telegram', href: 'https://t.me/GullyChain', icon: 'send' },
     { name: 'Deploys', href: 'https://t.me/GullyChainDeploys', icon: 'rocket' },
     { name: 'Discord', href: 'https://discord.com/invite/tY2ErsNNBp', icon: 'chat' },
-    { name: 'X', href: 'https://x.com/Gully_Labs', icon: 'at' },
+    { name: 'X', href: 'https://x.com/Gully_Chain', icon: 'at' }, // Gully Chain on X (owner 2026-12-08)
   ];
 
   // Lucide icons (ISC, lucide.dev): 24-unit paths, drawn at 20px, stroke 1.75
