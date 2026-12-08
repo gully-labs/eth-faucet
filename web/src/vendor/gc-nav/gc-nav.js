@@ -21,9 +21,18 @@ const P = {
   chat: 'M4 5h16v11H8l-4 4z', key: 'M14 10a4 4 0 1 0-4 4l-7 7v-3h3v-3h3l1-1', layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
   chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2', star: 'M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z',
   grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4v5l3 2',
-  lock: 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3', xlogo: 'M4 4l16 16M20 4L4 20',
+  lock: 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3',
 };
-const icon = (n, cls = 'gcn-ic') => ['svg', { class: cls, viewBox: '0 0 24 24', width: '16', height: '16', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.9', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false' }, ['path', { d: P[n] || P.link }]];
+// X's official mark (1.0.12, owner 2026-12-08: Gully Chain's X is @Gully_Chain): never a drawn glyph. The signin-icons kit
+// files x-white.png (dark ground) / x-black.png (light ground), byte-identical (sha256 in X_MARK_SHA256); a surface serves them
+// at the paths it passes as xMark / xMarkLight (default /brand/social/x-white.png and x-black.png). X brand toolkit: black or
+// white only, never a colour.
+export const X_MARK_SHA256 = { dark: 'e6ded464fddabf4dca2e4249e04558bef8e8681477022520db03259139d52a0e', light: 'bd95568509bfd8ce86c70cbee7a9b6059ed6833fcc5d02862252816c341ffde1' };
+const XM_DEFAULT = { dark: '/brand/social/x-white.png', light: '/brand/social/x-black.png' };
+const xmark = (xm, cls) => ['span', { class: `${cls} gcn-xm`, 'aria-hidden': 'true' },
+  ['img', { class: 'gcn-xm-d', src: xm.dark, width: '16', height: '16', alt: '', loading: 'lazy', decoding: 'async' }],
+  ['img', { class: 'gcn-xm-l', src: xm.light, width: '16', height: '16', alt: '', loading: 'lazy', decoding: 'async' }]];
+const icon = (n, cls = 'gcn-ic', xm = XM_DEFAULT) => n === 'xmark' ? xmark(xm, cls) : ['svg', { class: cls, viewBox: '0 0 24 24', width: '16', height: '16', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.9', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false' }, ['path', { d: P[n] || P.link }]];
 
 /** other hosts open in a new tab; gullychain.xyz and its subdomains stay in the tab */
 export const isExternal = (href) => { try { const h = new URL(href).hostname; return !(h === 'gullychain.xyz' || h.endsWith('.gullychain.xyz')); } catch { return false; } };
@@ -45,15 +54,16 @@ const THEME_ICON = { dark: 'moon', light: 'sun', system: 'monitor' };
  * keep (1.0.10, with compact: 'app' or 'start' = the ONE header action a surface with no slot of its own keeps, labelled,
  * in its phone bar: the landing keeps "Open the app", the developer portal "Start building").
  */
-export function headerModel({ active = null, logo = '/brand/logo/gc-icon.svg', live = true, app = true, theme = true, network = 'testnet', compact = false, start = true, keep = null } = {}) {
+export function headerModel({ active = null, logo = '/brand/logo/gc-icon.svg', live = true, app = true, theme = true, network = 'testnet', compact = false, start = true, keep = null, xMark = XM_DEFAULT.dark, xMarkLight = XM_DEFAULT.light } = {}) {
   const { URLS, TOP, MENUS, ACTIONS, NETWORK } = dataFor(network);
+  const xm = { dark: xMark, light: xMarkLight };
   const item = (t) => {
     const cur = t.id === active ? { 'aria-current': 'page' } : {};
     if (!t.menu) return a(t.href, { class: 'gcn-l', ...cur }, icon(t.icon), t.label);
     return ['div', { class: 'gcn-dd' },
       a(t.href, { class: 'gcn-l gcn-dd-t', ...cur }, icon(t.icon), t.label, icon('chev', 'gcn-ic gcn-chev')),
       ['div', { class: 'gcn-dd-m', role: 'group', 'aria-label': t.label },
-        ['ul', {}, ...MENUS[t.menu].map((m) => ['li', {}, a(m.href, { class: 'gcn-mi' }, ['span', { class: 'gcn-mi-i' }, icon(m.icon)], ['span', { class: 'gcn-mi-x' }, ['b', {}, m.label], ['span', {}, m.desc]])])]]];
+        ['ul', {}, ...MENUS[t.menu].map((m) => ['li', {}, a(m.href, { class: 'gcn-mi' }, ['span', { class: 'gcn-mi-i' }, icon(m.icon, 'gcn-ic', xm)], ['span', { class: 'gcn-mi-x' }, ['b', {}, m.label], ['span', {}, m.desc]])])]]];
   };
   const acts = ACTIONS.filter((x) => (x.id !== 'app' || app) && (x.id !== 'start' || start)).map((x) => a(x.href, { class: `gcn-btn gcn-act-${x.id}${x.primary ? ' gcn-pri' : ''}` }, icon(x.icon), ['span', { class: 'gcn-btn-l' }, x.label]));
   const mtheme = compact && theme ? [['button', { class: 'gcn-theme gcn-mtheme', type: 'button', 'data-gcn-theme': '', 'aria-label': 'Theme: Dark. Switch to Light', title: 'Theme: Dark' }, icon('moon'), icon('sun'), icon('monitor'), ['span', { 'data-gcn-theme-l': '' }, 'Theme: Dark']]] : [];
@@ -76,9 +86,10 @@ export const LABS_BADGE_SHA256 = { dark: '25b50f55dea2a2fc1573af73b12daf84c490af
 /** Retired Gully Labs badges (the flask look). A surface that still serves one of these fails its guard test. */
 export const RETIRED_LABS_BADGE_SHA256 = ['15cee9a5612d6065ddf0feea5f5373e86dca68dbf1376b72364f6b201c8672dd', 'ee5ace0ca0c6eeb84c4f0d4a2930a3a08e4f69a56bfce5200df7eab4ab6e40bd'];
 
-export function footerModel({ network = 'testnet', logo = '/brand/logo/gc-icon.svg', labsBadge = '/brand/gully-labs-badge/powered-by-dark.svg', labsBadgeLight = '/brand/gully-labs-badge/powered-by-light.svg', coreBadge = '/brand/gully-core-badge/gully-core-powered-by-dark.svg', coreBadgeLight = '/brand/gully-core-badge/gully-core-powered-by-light-2x.png' } = {}) {
+export function footerModel({ network = 'testnet', logo = '/brand/logo/gc-icon.svg', labsBadge = '/brand/gully-labs-badge/powered-by-dark.svg', labsBadgeLight = '/brand/gully-labs-badge/powered-by-light.svg', coreBadge = '/brand/gully-core-badge/gully-core-powered-by-dark.svg', coreBadgeLight = '/brand/gully-core-badge/gully-core-powered-by-light-2x.png', xMark = XM_DEFAULT.dark, xMarkLight = XM_DEFAULT.light } = {}) {
   const { URLS, FOOTER } = dataFor(network);
-  const col = (c) => ['div', { class: 'gcn-fc' }, ['h2', {}, c.title], ['ul', {}, ...c.links.map((l) => ['li', {}, a(l.href, {}, icon(l.icon), l.label)])]];
+  const xm = { dark: xMark, light: xMarkLight };
+  const col = (c) => ['div', { class: 'gcn-fc' }, ['h2', {}, c.title], ['ul', {}, ...c.links.map((l) => ['li', {}, a(l.href, {}, icon(l.icon, 'gcn-ic', xm), l.label)])]];
   return ['footer', { class: 'gcn-foot', 'data-gc-nav': 'footer', 'data-gcn-version': VERSION },
     ['div', { class: 'gcn-fi' },
       ['div', { class: 'gcn-fb' },
